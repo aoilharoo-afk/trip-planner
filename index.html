@@ -40,47 +40,91 @@ button{cursor:pointer}
 .hero h1{font-size:27px;line-height:1.22;margin:7px 0 6px;letter-spacing:-.04em}
 .hero p{margin:0;color:var(--muted);font-size:14px}
 
-/* 저장된 여행 전환 바 */
-.trip-switcher{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  overflow-x:auto;
+/* 저장된 여행 그리드 */
+.trip-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
   padding:4px 0 10px;
-  scrollbar-width:none;
 }
-.trip-switcher::-webkit-scrollbar{display:none}
-.trip-chip{
-  flex:0 0 auto;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  border:1px solid var(--line);
+@media (max-width:480px){
+  .trip-grid{grid-template-columns:1fr}
+}
+.trip-card{
+  position:relative;
+  text-align:left;
+  border:1.5px solid var(--line);
   background:#fff;
-  color:var(--muted);
-  border-radius:999px;
-  padding:7px 13px;
-  font-size:12.5px;
-  font-weight:800;
-  white-space:nowrap;
+  color:var(--ink);
+  border-radius:16px;
+  padding:13px 14px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
 }
-.trip-chip.active{
+.trip-card.active{
   background:var(--accent);
   border-color:var(--accent);
   color:#fff;
 }
-.trip-chip .rm-trip{
+.trip-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.trip-card-badge{
+  font-size:11px;
+  font-weight:800;
+  color:var(--accent);
+  background:var(--pale);
+  padding:3px 8px;
+  border-radius:999px;
+}
+.trip-card.active .trip-card-badge{
+  background:rgba(255,255,255,.2);
+  color:#fff;
+}
+.trip-card-title{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:-.02em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  padding-right:22px;
+}
+.trip-card-meta{
+  font-size:12px;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.trip-card.active .trip-card-meta{
+  color:rgba(255,255,255,.85);
+}
+.rm-trip{
+  position:absolute;
+  top:10px;
+  right:10px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  width:16px;
-  height:16px;
+  width:22px;
+  height:22px;
   border-radius:50%;
-  font-size:11px;
+  font-size:13px;
   line-height:1;
-  background:rgba(0,0,0,.1);
+  background:rgba(31,49,61,.08);
+  color:var(--muted);
 }
-.trip-chip.active .rm-trip{background:rgba(255,255,255,.22)}
+.trip-card.active .rm-trip{
+  background:rgba(255,255,255,.22);
+  color:#fff;
+}
 
 /* 노션 동기화 바 */
 .sync-bar{
@@ -115,60 +159,14 @@ button{cursor:pointer}
 }
 .sync-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 
-/* 빈 상태(아무 여행도 없을 때) 메인 링크 등록 카드 */
-.empty-landing{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:28px 20px;
-  box-shadow:var(--shadow);
-  margin-top:8px;
-}
-.empty-badge{
-  display:inline-block;
-  background:var(--pale);
-  color:var(--accent);
-  font-size:11.5px;
-  font-weight:900;
-  letter-spacing:.08em;
-  padding:5px 11px;
-  border-radius:999px;
-  margin-bottom:10px;
-}
-.empty-landing h2{margin:0 0 8px;font-size:22px;letter-spacing:-.03em}
-.empty-landing p{margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.55}
-.link-box{display:flex;flex-direction:column;gap:10px}
-.link-input{
-  width:100%;
-  border:1.5px solid var(--line);
-  border-radius:13px;
-  padding:12px 14px;
-  font-size:14px;
-  background:#fcfdfe;
-  color:var(--ink);
-}
-.link-input:focus{outline:none;border-color:var(--accent);background:#fff}
-.link-submit{
-  width:100%;
-  border:0;
-  background:var(--accent);
-  color:#fff;
-  border-radius:13px;
-  padding:13px 16px;
-  font-size:15px;
-  font-weight:800;
-}
-.schema-guide{
-  margin-top:18px;
-  background:var(--pale2);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:13px 14px;
-  font-size:12px;
+/* 빈 상태(하단 안내 문구만 심플하게) */
+.empty-simple{
+  padding:48px 16px;
+  text-align:center;
   color:var(--muted);
-  line-height:1.55;
+  font-size:14.5px;
+  line-height:1.6;
 }
-.schema-guide b{color:var(--accent)}
 
 /* 핵심 이동 카드 그리드 */
 .transit-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}
@@ -418,8 +416,8 @@ button{cursor:pointer}
     <p id="tripSubtitle">노션 DB와 연결된 Google Apps Script 웹앱 링크(/exec)만 넣으면 여행이 바로 생성됩니다</p>
   </header>
 
-  <!-- 저장된 여행 목록 전환 바 -->
-  <div class="trip-switcher" id="tripSwitcher" style="display:none"></div>
+  <!-- 저장된 여행 그리드 -->
+  <div class="trip-grid" id="tripGrid" style="display:none"></div>
 
   <!-- 동기화 상태 & 새 여행 추가 바 -->
   <div class="sync-bar">
@@ -433,28 +431,10 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <!-- 여행이 하나도 없을 때 뜨는 메인 화면 -->
-  <div id="emptyLanding" class="empty-landing">
-    <div class="empty-badge">NEW TRIP SETUP</div>
-    <h2>링크 하나만 넣으면 새 여행이 시작돼요</h2>
-    <p>
-      도쿄, 삿포로, 오사카 등 여행지별 노션 DB를 만들고 Google Apps Script로 배포한 <b>/exec</b> 주소를 아래에 붙여넣어 보세요.<br>
-      제목·기간·일차·순서·메모가 해당 여행 데이터로 통째로 바뀝니다.
-    </p>
-    <form class="link-box" onsubmit="handleInlineTripSubmit(event)">
-      <input
-        id="inlineGasUrl"
-        class="link-input"
-        type="url"
-        placeholder="https://script.google.com/macros/s/.../exec"
-        required
-      >
-      <button type="submit" class="link-submit">이 링크로 새 여행 불러오기</button>
-    </form>
-    <div class="schema-guide">
-      <b>노션 DB 추천 컬럼명:</b> <code>여행제목</code>, <code>여행기간</code>, <code>부제</code>, <code>일차</code>(1, 2, 3...), <code>순서</code>(10, 20, 30...), <code>장소명</code>, <code>시간</code>, <code>권역</code>, <code>메모</code>, <code>현지표기</code>, <code>주소</code><br>
-      <span style="color:#677985">※ 여행제목·여행기간은 첫 행에 넣거나 GAS 응답 최상단에 함께 내려주면 앱 제목과 기간도 자동으로 바뀝니다.</span>
-    </div>
+  <!-- 여행이 없을 때 뜨는 심플한 안내 문구 -->
+  <div id="emptyLanding" class="empty-simple">
+    등록된 여행이 없어요.<br>
+    위의 <strong>+ 새 여행 추가</strong> 버튼을 눌러 여행을 추가해 주세요.
   </div>
 
   <!-- 여행이 있을 때만 보이는 본문 -->
@@ -506,7 +486,7 @@ button{cursor:pointer}
   </div>
 </div>
 
-<!-- 새 여행 링크 추가 모달 -->
+<!-- 새 여행 링크 추가 팝업 모달 -->
 <div class="modal-backdrop" id="newTripModal" onclick="if(event.target===this)closeNewTripModal()">
   <div class="modal-card">
     <div class="modal-head">
@@ -517,7 +497,7 @@ button{cursor:pointer}
       <div class="form-group">
         <label for="modalGasUrl">Google Apps Script 웹앱 URL (/exec) *</label>
         <input id="modalGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required>
-        <div class="form-hint">새 여행용 노션 DB를 연결해 배포한 /exec 링크를 넣으면 새 여행 탭이 만들어집니다.</div>
+        <div class="form-hint">새 여행용 노션 DB를 연결해 배포한 /exec 링크를 넣으면 새 여행 카드가 추가됩니다. (다른 DB는 뒤에 <code>?db=DB아이디</code> 붙이기)</div>
       </div>
       <div class="modal-actions">
         <button type="button" onclick="closeNewTripModal()">취소</button>
@@ -695,9 +675,9 @@ async function addTripByUrl(gasUrl){
     setSyncStatus("ok", `'${parsed.title}' 동기화 완료 (${parsed.totalItems}개 일정 · ${parsed.syncedAt})`);
   }catch(err){
     console.error(err);
+    const msg = err && err.message ? err.message : String(err);
     setSyncStatus("err", "불러오기 실패 · Apps Script 웹앱 URL과 공개 권한을 확인해 주세요");
-    alert("노션 데이터를 불러오지 못했습니다.
-Apps Script 배포 유형(웹 앱)과 액세스 권한(모든 사용자), /exec 주소를 확인해 주세요.");
+    alert("노션 데이터를 불러오지 못했습니다.\nApps Script 배포 유형(웹 앱)과 액세스 권한(모든 사용자), /exec 주소를 확인해 주세요.\n\n오류: " + msg);
   }
 }
 
@@ -753,11 +733,6 @@ function closeNewTripModal(){
   $("#newTripModal").classList.remove("open");
 }
 
-function handleInlineTripSubmit(e){
-  e.preventDefault();
-  addTripByUrl($("#inlineGasUrl").value);
-}
-
 function handleModalTripSubmit(e){
   e.preventDefault();
   const val = $("#modalGasUrl").value;
@@ -795,19 +770,28 @@ function setDay(idx){
   renderDayContent();
 }
 
-function renderTripSwitcher(){
-  const bar = $("#tripSwitcher");
+function renderTripGrid(){
+  const grid = $("#tripGrid");
   if(!trips.length){
-    bar.style.display = "none";
+    grid.style.display = "none";
+    grid.innerHTML = "";
     return;
   }
-  bar.style.display = "flex";
-  bar.innerHTML = trips.map(t => `
-    <button type="button" class="trip-chip ${t.id === activeTripId ? "active" : ""}" onclick="selectTrip('${t.id}')">
-      <span>${esc(t.title)}</span>
-      <span class="rm-trip" onclick="deleteTrip(event, '${t.id}')" title="삭제">×</span>
-    </button>
-  `).join("");
+  grid.style.display = "grid";
+  grid.innerHTML = trips.map(t => {
+    const isActive = t.id === activeTripId;
+    const subInfo = [t.period || `${t.days.length}일 일정`, `${t.totalItems || 0}개 일정`].filter(Boolean).join(" · ");
+    return `
+      <div class="trip-card ${isActive ? "active" : ""}" onclick="selectTrip('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrip('${t.id}');}">
+        <div class="trip-card-top">
+          <span class="trip-card-badge">${isActive ? "선택됨" : "여행"}</span>
+          <span class="rm-trip" onclick="deleteTrip(event, '${t.id}')" title="삭제">×</span>
+        </div>
+        <div class="trip-card-title">${esc(t.title)}</div>
+        <div class="trip-card-meta">${esc(subInfo)}</div>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderHighlightCards(trip){
@@ -912,7 +896,7 @@ function renderTripMeta(trip){
 }
 
 function renderAll(){
-  renderTripSwitcher();
+  renderTripGrid();
   const trip = getActiveTrip();
 
   if(!trip){
