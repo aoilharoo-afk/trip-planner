@@ -495,9 +495,9 @@ button{cursor:pointer}
     </div>
     <form onsubmit="handleModalTripSubmit(event)">
       <div class="form-group">
-        <label for="modalGasUrl">Google Apps Script 웹앱 URL (/exec) *</label>
-        <input id="modalGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required>
-        <div class="form-hint">새 여행용 노션 DB를 연결해 배포한 /exec 링크를 넣으면 새 여행 카드가 추가됩니다. (다른 DB는 뒤에 <code>?db=DB아이디</code> 붙이기)</div>
+        <label for="modalGasUrl">Google Apps Script 웹앱 링크 + ?db=</label>
+        <input id="modalGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec?db=" required>
+        <div class="form-hint"><code>?db=</code> 뒤에 새 노션 DB ID(32자리)만 붙여서 바로 불러오세요. (기본 DB를 쓰려면 <code>?db=</code> 뒤를 비워두거나 지워도 됩니다)</div>
       </div>
       <div class="modal-actions">
         <button type="button" onclick="closeNewTripModal()">취소</button>
@@ -527,6 +527,7 @@ button{cursor:pointer}
 <script>
 const STORAGE_TRIPS_KEY = "multi_trip_notion_app_v1";
 const STORAGE_ACTIVE_KEY = "multi_trip_notion_active_v1";
+const STORAGE_BASE_URL_KEY = "multi_trip_notion_base_url_v1";
 
 const $ = s => document.querySelector(s);
 
@@ -554,6 +555,34 @@ function getActiveId(){
 
 function setActiveId(id){
   try{ localStorage.setItem(STORAGE_ACTIVE_KEY, id || ""); }catch(e){}
+}
+
+function getSavedBaseExecUrl(){
+  try{
+    const saved = (localStorage.getItem(STORAGE_BASE_URL_KEY) || "").trim();
+    if(saved) return saved;
+  }catch(e){}
+  const currentTrips = loadTrips();
+  if(currentTrips.length && currentTrips[0].gasUrl){
+    const raw = currentTrips[0].gasUrl.trim();
+    const qIdx = raw.indexOf("?");
+    return qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  }
+  return "";
+}
+
+function saveBaseExecUrl(url){
+  const clean = String(url || "").trim();
+  const qIdx = clean.indexOf("?");
+  const execOnly = (qIdx >= 0 ? clean.slice(0, qIdx) : clean).replace(/[?&]+$/, "");
+  if(execOnly){
+    try{ localStorage.setItem(STORAGE_BASE_URL_KEY, execOnly); }catch(e){}
+  }
+}
+
+function buildDefaultModalUrl(){
+  const base = getSavedBaseExecUrl();
+  return base ? `${base}?db=` : "";
 }
 
 let trips = loadTrips();
@@ -642,7 +671,7 @@ function parseNotionResponse(payload, gasUrl){
 }
 
 async function fetchTripFromUrl(gasUrl){
-  const cleanUrl = gasUrl.trim();
+  const cleanUrl = gasUrl.trim().replace(/[?&]db=$/, "");
   const sep = cleanUrl.includes("?") ? "&" : "?";
   const res = await fetch(`${cleanUrl}${sep}t=${Date.now()}`, {cache:"no-store"});
   if(!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -652,8 +681,9 @@ async function fetchTripFromUrl(gasUrl){
 }
 
 async function addTripByUrl(gasUrl){
-  const cleanUrl = gasUrl.trim();
+  const cleanUrl = gasUrl.trim().replace(/[?&]db=$/, "");
   if(!cleanUrl) return;
+  saveBaseExecUrl(cleanUrl);
   setSyncStatus("loading", "새 여행 데이터를 노션에서 불러오는 중...");
   try{
     const parsed = await fetchTripFromUrl(cleanUrl);
@@ -724,9 +754,15 @@ function deleteTrip(e, id){
 }
 
 function openNewTripModal(){
-  $("#modalGasUrl").value = "";
+  const input = $("#modalGasUrl");
+  const preset = buildDefaultModalUrl();
+  input.value = preset;
   $("#newTripModal").classList.add("open");
-  setTimeout(() => $("#modalGasUrl").focus(), 60);
+  setTimeout(() => {
+    input.focus();
+    const len = input.value.length;
+    try{ input.setSelectionRange(len, len); }catch(e){}
+  }, 60);
 }
 
 function closeNewTripModal(){
