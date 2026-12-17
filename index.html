@@ -40,93 +40,87 @@ button{cursor:pointer}
 .hero h1{font-size:27px;line-height:1.22;margin:7px 0 6px;letter-spacing:-.04em}
 .hero p{margin:0;color:var(--muted);font-size:14px}
 
-/* 저장된 여행 그리드 */
-.trip-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  padding:4px 0 10px;
-}
-@media (max-width:480px){
-  .trip-grid{grid-template-columns:1fr}
-}
-.trip-card{
-  position:relative;
-  text-align:left;
-  border:1.5px solid var(--line);
-  background:#fff;
-  color:var(--ink);
-  border-radius:16px;
-  padding:13px 14px;
-  box-shadow:var(--shadow);
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-  min-width:0;
-}
-.trip-card.active{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#fff;
-}
-.trip-card-top{
+/* 여행이 있을 때 상단 컨트롤 바: "추가된 여행 N건" + "새로고침" + "+ 새 여행 추가" */
+.trip-top-bar{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:9px 12px;
+  margin:4px 0 10px;
+  box-shadow:var(--shadow);
+  flex-wrap:wrap;
 }
-.trip-card-badge{
-  font-size:11px;
-  font-weight:800;
-  color:var(--accent);
-  background:var(--pale);
-  padding:3px 8px;
-  border-radius:999px;
-}
-.trip-card.active .trip-card-badge{
-  background:rgba(255,255,255,.2);
-  color:#fff;
-}
-.trip-card-title{
-  font-size:15px;
-  font-weight:900;
-  letter-spacing:-.02em;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  padding-right:22px;
-}
-.trip-card-meta{
-  font-size:12px;
-  color:var(--muted);
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.trip-card.active .trip-card-meta{
-  color:rgba(255,255,255,.85);
-}
-.rm-trip{
-  position:absolute;
-  top:10px;
-  right:10px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:22px;
-  height:22px;
-  border-radius:50%;
+.trip-count-label{
   font-size:13px;
-  line-height:1;
-  background:rgba(31,49,61,.08);
-  color:var(--muted);
+  font-weight:800;
+  color:var(--ink);
 }
-.trip-card.active .rm-trip{
-  background:rgba(255,255,255,.22);
+.trip-top-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.sync-btn{
+  border:1px solid var(--line);
+  background:var(--pale2);
+  color:var(--accent);
+  border-radius:9px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.sync-btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
   color:#fff;
 }
 
-/* 노션 동기화 바 */
+/* 여행 2칸 그리드 (선택 스타일 없이 여행이름만 깔끔하게) */
+.trip-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:0 0 16px;
+}
+.trip-tile{
+  position:relative;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 30px 11px 12px;
+  font-size:14px;
+  font-weight:800;
+  color:var(--ink);
+  text-align:left;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.rm-tile{
+  position:absolute;
+  top:50%;
+  right:8px;
+  transform:translateY(-50%);
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  line-height:1;
+  color:var(--muted);
+  background:rgba(31,49,61,.07);
+}
+
+/* 여행 없을 때 기존 레이아웃 */
 .sync-bar{
   display:flex;
   align-items:center;
@@ -146,20 +140,6 @@ button{cursor:pointer}
 .sync-dot.loading{background:#e09a2b;animation:pulse 1s infinite}
 .sync-dot.err{background:#d45353}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.sync-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.sync-btn{
-  border:1px solid var(--line);
-  background:var(--pale2);
-  color:var(--accent);
-  border-radius:9px;
-  padding:6px 10px;
-  font-size:12px;
-  font-weight:800;
-  white-space:nowrap;
-}
-.sync-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-
-/* 빈 상태(하단 안내 문구만 심플하게) */
 .empty-simple{
   padding:48px 16px;
   text-align:center;
@@ -378,10 +358,56 @@ button{cursor:pointer}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .modal-head h3{margin:0;font-size:18px;letter-spacing:-.03em}
 .modal-close{border:0;background:var(--pale2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:18px;display:grid;place-items:center}
-.form-group{margin-bottom:12px}
-.form-group label{display:block;font-size:12.5px;font-weight:800;margin-bottom:5px}
-.form-group input{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
-.form-hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+
+.db-input-row{
+  display:flex;
+  align-items:stretch;
+  border:1.5px solid var(--accent);
+  border-radius:12px;
+  overflow:hidden;
+  background:#fff;
+}
+.db-prefix{
+  background:var(--pale2);
+  color:var(--accent);
+  font-size:12px;
+  font-weight:800;
+  padding:11px 10px;
+  display:flex;
+  align-items:center;
+  border-right:1px solid var(--line);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:52%;
+  user-select:all;
+}
+.db-code-input{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:none;
+  padding:11px 12px;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.02em;
+  background:#fff;
+  color:var(--ink);
+}
+.db-counter{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:6px;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.db-counter strong.ready{color:#2e9e68}
+.form-hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.link-btn{
+  background:none;border:0;padding:0;color:var(--accent);
+  font-size:11.5px;font-weight:800;text-decoration:underline;
+}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions button{flex:1;padding:11px;border-radius:12px;font-size:14px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--muted)}
 .modal-actions button.submit{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -416,25 +442,33 @@ button{cursor:pointer}
     <p id="tripSubtitle">노션 DB와 연결된 Google Apps Script 웹앱 링크(/exec)만 넣으면 여행이 바로 생성됩니다</p>
   </header>
 
-  <!-- 저장된 여행 그리드 -->
-  <div class="trip-grid" id="tripGrid" style="display:none"></div>
-
-  <!-- 동기화 상태 & 새 여행 추가 바 -->
-  <div class="sync-bar">
-    <div class="sync-status">
-      <span class="sync-dot" id="syncDot"></span>
-      <span id="syncText">등록된 여행이 없습니다</span>
+  <!-- 여행이 없을 때: 기존 빈 화면 바 & 문구 -->
+  <div id="emptySection">
+    <div class="sync-bar">
+      <div class="sync-status">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">등록된 여행이 없습니다</span>
+      </div>
+      <div class="sync-actions">
+        <button type="button" class="sync-btn primary" onclick="openNewTripModal()">+ 새 여행 추가</button>
+      </div>
     </div>
-    <div class="sync-actions">
-      <button type="button" class="sync-btn" id="btnRefresh" onclick="refreshCurrentTrip()" style="display:none">새로고침</button>
-      <button type="button" class="sync-btn primary" onclick="openNewTripModal()">+ 새 여행 추가</button>
+    <div class="empty-simple">
+      등록된 여행이 없어요.<br>
+      위의 <strong>+ 새 여행 추가</strong> 버튼을 눌러 여행을 추가해 주세요.
     </div>
   </div>
 
-  <!-- 여행이 없을 때 뜨는 심플한 안내 문구 -->
-  <div id="emptyLanding" class="empty-simple">
-    등록된 여행이 없어요.<br>
-    위의 <strong>+ 새 여행 추가</strong> 버튼을 눌러 여행을 추가해 주세요.
+  <!-- 여행이 있을 때: 상단 "추가된 여행 N건 + 새여행추가" + 2칸 그리드(여행이름만) -->
+  <div id="hasTripsSection" style="display:none">
+    <div class="trip-top-bar">
+      <span class="trip-count-label" id="tripCountText">추가된 여행 0건</span>
+      <div class="trip-top-actions">
+        <button type="button" class="sync-btn" onclick="refreshCurrentTrip()">새로고침</button>
+        <button type="button" class="sync-btn primary" onclick="openNewTripModal()">+ 새 여행 추가</button>
+      </div>
+    </div>
+    <div class="trip-grid" id="tripGrid"></div>
   </div>
 
   <!-- 여행이 있을 때만 보이는 본문 -->
@@ -494,11 +528,25 @@ button{cursor:pointer}
       <button type="button" class="modal-close" onclick="closeNewTripModal()" aria-label="닫기">×</button>
     </div>
     <form onsubmit="handleModalTripSubmit(event)">
-      <div class="form-group">
-        <label for="modalGasUrl">Google Apps Script 웹앱 링크 + ?db=</label>
-        <input id="modalGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec?db=" required>
-        <div class="form-hint"><code>?db=</code> 뒤에 새 노션 DB ID(32자리)만 붙여서 바로 불러오세요. (기본 DB를 쓰려면 <code>?db=</code> 뒤를 비워두거나 지워도 됩니다)</div>
+      <div id="dbCodeMode">
+        <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:6px">노션 DB 코드 (32자리)</label>
+        <div class="db-input-row">
+          <span class="db-prefix" id="fixedPrefixLabel">.../exec?db=</span>
+          <input id="dbCodeInput" class="db-code-input" type="text" placeholder="32자리 DB 코드 붙여넣기" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="db-counter">
+          <span id="dbCharCount">0 / 32자</span>
+          <button type="button" class="link-btn" onclick="switchToFullUrlMode()">기본 스크립트 주소 변경</button>
+        </div>
+        <div class="form-hint">앞부분 <code>.../exec?db=</code>는 고정되어 있으니 노션 DB ID 32자리만 넣으면 바로 연결됩니다.</div>
       </div>
+
+      <div id="fullUrlMode" style="display:none">
+        <label for="fullGasInput" style="display:block;font-size:12.5px;font-weight:800;margin-bottom:6px">Google Apps Script 웹앱 URL (/exec)</label>
+        <input id="fullGasInput" type="url" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="form-hint">한 번 입력해 두면 다음부터는 <code>.../exec?db=</code>가 고정되고 DB 코드 32자리만 입력하면 됩니다.</div>
+      </div>
+
       <div class="modal-actions">
         <button type="button" onclick="closeNewTripModal()">취소</button>
         <button type="submit" class="submit">불러오기</button>
@@ -525,6 +573,8 @@ button{cursor:pointer}
 </div>
 
 <script>
+const DEFAULT_EXEC_URL = "";
+
 const STORAGE_TRIPS_KEY = "multi_trip_notion_app_v1";
 const STORAGE_ACTIVE_KEY = "multi_trip_notion_active_v1";
 const STORAGE_BASE_URL_KEY = "multi_trip_notion_base_url_v1";
@@ -557,33 +607,51 @@ function setActiveId(id){
   try{ localStorage.setItem(STORAGE_ACTIVE_KEY, id || ""); }catch(e){}
 }
 
-function getSavedBaseExecUrl(){
+function cleanExecBase(url){
+  const raw = String(url || "").trim();
+  if(!raw) return "";
+  const qIdx = raw.indexOf("?");
+  return (qIdx >= 0 ? raw.slice(0, qIdx) : raw).replace(/[?&]+$/, "");
+}
+
+function getBaseExecUrl(){
+  if(DEFAULT_EXEC_URL.trim()) return cleanExecBase(DEFAULT_EXEC_URL);
   try{
-    const saved = (localStorage.getItem(STORAGE_BASE_URL_KEY) || "").trim();
+    const saved = cleanExecBase(localStorage.getItem(STORAGE_BASE_URL_KEY));
     if(saved) return saved;
   }catch(e){}
-  const currentTrips = loadTrips();
-  if(currentTrips.length && currentTrips[0].gasUrl){
-    const raw = currentTrips[0].gasUrl.trim();
-    const qIdx = raw.indexOf("?");
-    return qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  const list = loadTrips();
+  if(list.length && list[0].gasUrl){
+    return cleanExecBase(list[0].gasUrl);
   }
   return "";
 }
 
 function saveBaseExecUrl(url){
-  const clean = String(url || "").trim();
-  const qIdx = clean.indexOf("?");
-  const execOnly = (qIdx >= 0 ? clean.slice(0, qIdx) : clean).replace(/[?&]+$/, "");
-  if(execOnly){
-    try{ localStorage.setItem(STORAGE_BASE_URL_KEY, execOnly); }catch(e){}
+  const clean = cleanExecBase(url);
+  if(clean){
+    try{ localStorage.setItem(STORAGE_BASE_URL_KEY, clean); }catch(e){}
   }
 }
 
-function buildDefaultModalUrl(){
-  const base = getSavedBaseExecUrl();
-  return base ? `${base}?db=` : "";
+function normalizeDbId(rawInput){
+  let s = String(rawInput || "").trim();
+  const dbParamMatch = s.match(/[?&]db=([a-zA-Z0-9-]+)/);
+  if(dbParamMatch) s = dbParamMatch[1];
+  const hexMatch = s.replace(/-/g, "").match(/[0-9a-fA-F]{32}/);
+  if(hexMatch) return hexMatch[0];
+  return s.replace(/-/g, "");
 }
+
+function updateDbCounter(){
+  const raw = $("#dbCodeInput").value.trim();
+  const cleanLen = raw.replace(/-/g, "").length;
+  const counter = $("#dbCharCount");
+  counter.textContent = `${cleanLen} / 32자`;
+  counter.className = cleanLen === 32 ? "ready" : "";
+}
+
+$("#dbCodeInput").addEventListener("input", updateDbCounter);
 
 let trips = loadTrips();
 let activeTripId = getActiveId();
@@ -594,6 +662,7 @@ if(!trips.some(t => t.id === activeTripId)){
 
 let currentDay = 0;
 let currentPanel = "home";
+let modalFullMode = false;
 
 function getActiveTrip(){
   return trips.find(t => t.id === activeTripId) || null;
@@ -602,11 +671,12 @@ function getActiveTrip(){
 function setSyncStatus(state, text){
   const dot = $("#syncDot");
   const label = $("#syncText");
+  if(!dot || !label) return;
   dot.className = "sync-dot" + (state ? " " + state : "");
   label.textContent = text;
 }
 
-function parseNotionResponse(payload, gasUrl){
+function parseNotionResponse(payload, fullUrl){
   const metaObj = (payload && typeof payload === "object" && !Array.isArray(payload) && payload.meta)
     ? payload.meta
     : (payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {});
@@ -660,7 +730,7 @@ function parseNotionResponse(payload, gasUrl){
   }
 
   return {
-    gasUrl,
+    gasUrl: fullUrl,
     title,
     period,
     subtitle,
@@ -670,8 +740,8 @@ function parseNotionResponse(payload, gasUrl){
   };
 }
 
-async function fetchTripFromUrl(gasUrl){
-  const cleanUrl = gasUrl.trim().replace(/[?&]db=$/, "");
+async function fetchTripFromUrl(fullUrl){
+  const cleanUrl = fullUrl.trim();
   const sep = cleanUrl.includes("?") ? "&" : "?";
   const res = await fetch(`${cleanUrl}${sep}t=${Date.now()}`, {cache:"no-store"});
   if(!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -680,8 +750,8 @@ async function fetchTripFromUrl(gasUrl){
   return parseNotionResponse(data, cleanUrl);
 }
 
-async function addTripByUrl(gasUrl){
-  const cleanUrl = gasUrl.trim().replace(/[?&]db=$/, "");
+async function addTripByFullUrl(fullUrl){
+  const cleanUrl = fullUrl.trim();
   if(!cleanUrl) return;
   saveBaseExecUrl(cleanUrl);
   setSyncStatus("loading", "새 여행 데이터를 노션에서 불러오는 중...");
@@ -706,24 +776,21 @@ async function addTripByUrl(gasUrl){
   }catch(err){
     console.error(err);
     const msg = err && err.message ? err.message : String(err);
-    setSyncStatus("err", "불러오기 실패 · Apps Script 웹앱 URL과 공개 권한을 확인해 주세요");
-    alert("노션 데이터를 불러오지 못했습니다.\nApps Script 배포 유형(웹 앱)과 액세스 권한(모든 사용자), /exec 주소를 확인해 주세요.\n\n오류: " + msg);
+    setSyncStatus("err", "불러오기 실패 · DB ID와 Apps Script 권한을 확인해 주세요");
+    alert("노션 데이터를 불러오지 못했습니다.\nDB ID(32자리)가 정확한지, 노션 DB에 연결이 추가되었는지, Apps Script 배포 권한이 '모든 사용자'인지 확인해 주세요.\n\n오류: " + msg);
   }
 }
 
 async function refreshCurrentTrip(){
   const trip = getActiveTrip();
   if(!trip) return;
-  setSyncStatus("loading", `'${trip.title}' 최신 일정을 불러오는 중...`);
   try{
     const parsed = await fetchTripFromUrl(trip.gasUrl);
     Object.assign(trip, parsed);
     saveTrips(trips);
     renderAll();
-    setSyncStatus("ok", `'${trip.title}' 동기화 완료 (${parsed.totalItems}개 일정 · ${parsed.syncedAt})`);
   }catch(err){
     console.error(err);
-    setSyncStatus("err", "새로고침 실패 · 저장된 일정 표시 중");
   }
 }
 
@@ -734,8 +801,6 @@ function selectTrip(id){
   currentPanel = "home";
   setActiveId(id);
   renderAll();
-  const trip = getActiveTrip();
-  setSyncStatus("ok", `'${trip.title}' 선택됨` + (trip.syncedAt ? ` · 최근 동기화 ${trip.syncedAt}` : ""));
 }
 
 function deleteTrip(e, id){
@@ -753,16 +818,38 @@ function deleteTrip(e, id){
   renderAll();
 }
 
+function switchToFullUrlMode(){
+  modalFullMode = true;
+  $("#dbCodeMode").style.display = "none";
+  $("#fullUrlMode").style.display = "block";
+  $("#fullGasInput").value = getBaseExecUrl();
+  $("#fullGasInput").required = true;
+  $("#dbCodeInput").required = false;
+  setTimeout(() => $("#fullGasInput").focus(), 50);
+}
+
 function openNewTripModal(){
-  const input = $("#modalGasUrl");
-  const preset = buildDefaultModalUrl();
-  input.value = preset;
-  $("#newTripModal").classList.add("open");
-  setTimeout(() => {
-    input.focus();
-    const len = input.value.length;
-    try{ input.setSelectionRange(len, len); }catch(e){}
-  }, 60);
+  const base = getBaseExecUrl();
+  $("#dbCodeInput").value = "";
+  $("#fullGasInput").value = base;
+  updateDbCounter();
+
+  if(base){
+    modalFullMode = false;
+    $("#dbCodeMode").style.display = "block";
+    $("#fullUrlMode").style.display = "none";
+    $("#dbCodeInput").required = true;
+    $("#fullGasInput").required = false;
+    const shortBase = base.replace(/^https?:\/\/script\.google\.com\/macros\/s\//, ".../");
+    $("#fixedPrefixLabel").textContent = `${shortBase}?db=`;
+    $("#fixedPrefixLabel").title = `${base}?db=`;
+    $("#newTripModal").classList.add("open");
+    setTimeout(() => $("#dbCodeInput").focus(), 60);
+  } else {
+    switchToFullUrlMode();
+    $("#newTripModal").classList.add("open");
+    setTimeout(() => $("#fullGasInput").focus(), 60);
+  }
 }
 
 function closeNewTripModal(){
@@ -771,9 +858,20 @@ function closeNewTripModal(){
 
 function handleModalTripSubmit(e){
   e.preventDefault();
-  const val = $("#modalGasUrl").value;
-  closeNewTripModal();
-  addTripByUrl(val);
+  if(modalFullMode){
+    const rawUrl = $("#fullGasInput").value.trim();
+    const base = cleanExecBase(rawUrl);
+    if(!base) return;
+    saveBaseExecUrl(base);
+    closeNewTripModal();
+    addTripByFullUrl(rawUrl);
+  } else {
+    const base = getBaseExecUrl();
+    const dbCode = normalizeDbId($("#dbCodeInput").value);
+    if(!dbCode) return;
+    closeNewTripModal();
+    addTripByFullUrl(`${base}?db=${encodeURIComponent(dbCode)}`);
+  }
 }
 
 function moveItem(dayIdx, itemIdx, dir){
@@ -807,27 +905,13 @@ function setDay(idx){
 }
 
 function renderTripGrid(){
-  const grid = $("#tripGrid");
-  if(!trips.length){
-    grid.style.display = "none";
-    grid.innerHTML = "";
-    return;
-  }
-  grid.style.display = "grid";
-  grid.innerHTML = trips.map(t => {
-    const isActive = t.id === activeTripId;
-    const subInfo = [t.period || `${t.days.length}일 일정`, `${t.totalItems || 0}개 일정`].filter(Boolean).join(" · ");
-    return `
-      <div class="trip-card ${isActive ? "active" : ""}" onclick="selectTrip('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrip('${t.id}');}">
-        <div class="trip-card-top">
-          <span class="trip-card-badge">${isActive ? "선택됨" : "여행"}</span>
-          <span class="rm-trip" onclick="deleteTrip(event, '${t.id}')" title="삭제">×</span>
-        </div>
-        <div class="trip-card-title">${esc(t.title)}</div>
-        <div class="trip-card-meta">${esc(subInfo)}</div>
-      </div>
-    `;
-  }).join("");
+  $("#tripCountText").textContent = `추가된 여행 ${trips.length}건`;
+  $("#tripGrid").innerHTML = trips.map(t => `
+    <div class="trip-tile" onclick="selectTrip('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrip('${t.id}');}">
+      ${esc(t.title)}
+      <span class="rm-tile" onclick="deleteTrip(event, '${t.id}')" title="삭제">×</span>
+    </div>
+  `).join("");
 }
 
 function renderHighlightCards(trip){
@@ -932,22 +1016,23 @@ function renderTripMeta(trip){
 }
 
 function renderAll(){
-  renderTripGrid();
   const trip = getActiveTrip();
 
-  if(!trip){
+  if(!trip || !trips.length){
     document.title = "여행 일정 플래너 · 새 여행 추가";
     $("#tripEyebrow").textContent = "MULTI-TRIP NOTION VIEWER";
     $("#tripDateBadge").textContent = "새 여행 대기중";
     $("#tripTitle").textContent = "새 여행 추가하기";
     $("#tripSubtitle").textContent = "노션 DB와 연결된 Google Apps Script 웹앱 링크(/exec)만 넣으면 여행이 바로 생성됩니다";
-    $("#btnRefresh").style.display = "none";
-    $("#emptyLanding").style.display = "block";
+    $("#emptySection").style.display = "block";
+    $("#hasTripsSection").style.display = "none";
     $("#tripWorkspace").style.display = "none";
     $("#bottomNav").style.display = "none";
     setSyncStatus("", "등록된 여행이 없습니다");
     return;
   }
+
+  renderTripGrid();
 
   document.title = `${trip.title} · 여행 일정`;
   $("#tripEyebrow").textContent = "NOTION TRIP SCHEDULE";
@@ -955,8 +1040,8 @@ function renderAll(){
   $("#tripTitle").textContent = trip.title;
   $("#tripSubtitle").textContent = trip.subtitle;
   $("#summaryMeta").textContent = `${trip.days.length}일 · 총 ${trip.totalItems || 0}개 일정`;
-  $("#btnRefresh").style.display = "inline-block";
-  $("#emptyLanding").style.display = "none";
+  $("#emptySection").style.display = "none";
+  $("#hasTripsSection").style.display = "block";
   $("#tripWorkspace").style.display = "block";
   $("#bottomNav").style.display = "flex";
 
