@@ -313,7 +313,7 @@ button{cursor:pointer}
 }
 .event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .event-title-box{flex:1;min-width:0}
-.event time{font-size:12px;color:var(--accent);font-weight:900;display:block}
+.event time{font-size:14px;color:var(--accent);font-weight:900;display:block;letter-spacing:-.01em}
 .event h3{font-size:16px;margin:2px 0 2px;letter-spacing:-.02em}
 .sub-label{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .event p{font-size:13px;color:var(--muted);margin:5px 0 7px;word-break:keep-all}
@@ -515,6 +515,21 @@ button{cursor:pointer}
 }
 .icon-opt.active{border-color:var(--accent);background:var(--pale)}
 
+
+/* 일차별 카드 우측 상단 수정 버튼 */
+.poster-edit-btn{
+  border:1px solid rgba(59,110,140,.25);
+  background:rgba(255,255,255,.85);
+  color:var(--accent);
+  border-radius:8px;
+  padding:3px 8px;
+  font-size:11.5px;
+  font-weight:800;
+  margin-left:8px;
+}
+.poster-date-wrap{display:flex;align-items:center}
+.mini-btn.map-toggle-btn{background:var(--pale2);color:var(--accent);border-color:#d4e2ea}
+
 </style>
 </head>
 <body>
@@ -594,7 +609,10 @@ button{cursor:pointer}
     <div class="poster" id="poster">
       <div class="poster-top">
         <span class="poster-day" id="posterDay">DAY 01</span>
-        <span class="poster-date" id="posterDate">1일차</span>
+        <div class="poster-date-wrap">
+          <span class="poster-date" id="posterDate">1일차</span>
+          <button type="button" class="poster-edit-btn" onclick="event.stopPropagation(); openDayCardEditModal()">수정</button>
+        </div>
       </div>
       <h3 id="posterTitle">일정 준비 중</h3>
       <p class="poster-desc" id="posterDesc"></p>
@@ -702,6 +720,36 @@ button{cursor:pointer}
   </div>
 </div>
 
+
+<!-- 일차별 요약 카드 독립 편집 모달 -->
+<div class="modal-backdrop" id="dayCardEditModal" onclick="if(event.target===this)closeDayCardEditModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="dayCardModalTitle">일차별 카드 수정</h3>
+      <button type="button" class="modal-close" onclick="closeDayCardEditModal()" aria-label="닫기">×</button>
+    </div>
+    <form onsubmit="handleDayCardEditSubmit(event)">
+      <div class="field-group">
+        <label>제목</label>
+        <input id="dayCardTitleInput" type="text" placeholder="예: 삿포로 & 오타루 하루">
+      </div>
+      <div class="field-group">
+        <label>한 줄 요약</label>
+        <input id="dayCardDescInput" type="text" placeholder="예: 오타루 운하 산책 후 스스키노 저녁">
+      </div>
+      <div class="field-group">
+        <label>하단 태그 (쉼표로 구분)</label>
+        <input id="dayCardChipsInput" type="text" placeholder="예: 오타루 운하, 르타오, 스프카레">
+      </div>
+      <div class="form-hint">저장하면 노션 일정 연동과 분리되어, 이후 새로고침을 해도 수정한 내용이 그대로 유지됩니다.</div>
+      <div class="modal-actions">
+        <button type="button" onclick="resetDayCardFromNotion()">일정에서 다시 요약</button>
+        <button type="submit" class="submit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="bottom-nav" id="bottomNav" style="display:none">
   <div class="bottom-inner">
     <button class="active" data-panel="home" aria-label="홈">
@@ -728,6 +776,8 @@ const STORAGE_COLORS_KEY = "multi_trip_pastel_colors_v1";
 const STORAGE_START_DATES_KEY = "multi_trip_start_dates_v1";
 const STORAGE_OVERRIDES_KEY = "multi_trip_card_overrides_v1";
 const STORAGE_HIDDEN_KEY = "multi_trip_hidden_items_v1";
+const STORAGE_DAY_CARDS_KEY = "multi_trip_day_cards_v1";
+const STORAGE_HIDDEN_MAP_KEY = "multi_trip_hidden_map_btns_v1";
 
 const PASTEL_PALETTE = [
   { bg:"#f9e2e7", border:"#ecc7d0" },
@@ -763,6 +813,8 @@ let colorMap = loadJson(STORAGE_COLORS_KEY, {});
 let startDates = loadJson(STORAGE_START_DATES_KEY, {});
 let cardOverrides = loadJson(STORAGE_OVERRIDES_KEY, {});
 let hiddenItems = loadJson(STORAGE_HIDDEN_KEY, {});
+let dayCardsMap = loadJson(STORAGE_DAY_CARDS_KEY, {});
+let hiddenMapBtns = loadJson(STORAGE_HIDDEN_MAP_KEY, {});
 
 function getPastelForTrip(tripId){
   if(colorMap[tripId]) return colorMap[tripId];
@@ -1056,6 +1108,95 @@ function hideScheduleItem(itemId){
   renderDayContent();
   renderPosterAndHome();
 }
+
+// 일차별 요약 카드 스냅샷 (최초 1회 자동 생성 → 이후 자유 수정 및 고정)
+function buildAutoDayCard(dayObj){
+  const names = dayObj.items.map(it => it.name);
+  return {
+    title: names.length ? names[0] + (names.length > 1 ? ` 외 ${names.length - 1}곳` : "") : `${dayObj.short} 일정 없음`,
+    desc: names.length ? names.slice(0, 4).join(" → ") : "노션 DB에서 해당 일차 일정을 확인해 주세요",
+    chips: names.slice(0, 4),
+    locked: false
+  };
+}
+
+function getDayCardData(trip, dayObj){
+  if(!dayCardsMap[trip.id]) dayCardsMap[trip.id] = {};
+  const saved = dayCardsMap[trip.id][dayObj.dayNum];
+  if(saved) return saved;
+  const auto = buildAutoDayCard(dayObj);
+  dayCardsMap[trip.id][dayObj.dayNum] = auto;
+  saveJson(STORAGE_DAY_CARDS_KEY, dayCardsMap);
+  return auto;
+}
+
+function openDayCardEditModal(){
+  const trip = getSelectedTrip();
+  if(!trip || !trip.days[currentDay]) return;
+  const dayObj = trip.days[currentDay];
+  const card = getDayCardData(trip, dayObj);
+  $("#dayCardModalTitle").textContent = `${dayObj.label} 카드 수정`;
+  $("#dayCardTitleInput").value = card.title || "";
+  $("#dayCardDescInput").value = card.desc || "";
+  $("#dayCardChipsInput").value = (card.chips || []).join(", ");
+  $("#dayCardEditModal").classList.add("open");
+}
+
+function closeDayCardEditModal(){
+  $("#dayCardEditModal").classList.remove("open");
+}
+
+function handleDayCardEditSubmit(e){
+  e.preventDefault();
+  const trip = getSelectedTrip();
+  if(!trip || !trip.days[currentDay]) return;
+  const dayObj = trip.days[currentDay];
+  if(!dayCardsMap[trip.id]) dayCardsMap[trip.id] = {};
+  const chips = $("#dayCardChipsInput").value.split(",").map(s => s.trim()).filter(Boolean);
+  dayCardsMap[trip.id][dayObj.dayNum] = {
+    title: $("#dayCardTitleInput").value.trim() || `${dayObj.short} 요약`,
+    desc: $("#dayCardDescInput").value.trim(),
+    chips: chips,
+    locked: true
+  };
+  saveJson(STORAGE_DAY_CARDS_KEY, dayCardsMap);
+  closeDayCardEditModal();
+  renderPosterAndHome();
+}
+
+function resetDayCardFromNotion(){
+  const trip = getSelectedTrip();
+  if(!trip || !trip.days[currentDay]) return;
+  const dayObj = trip.days[currentDay];
+  if(!dayCardsMap[trip.id]) dayCardsMap[trip.id] = {};
+  const auto = buildAutoDayCard(dayObj);
+  dayCardsMap[trip.id][dayObj.dayNum] = auto;
+  saveJson(STORAGE_DAY_CARDS_KEY, dayCardsMap);
+  closeDayCardEditModal();
+  renderPosterAndHome();
+}
+
+// 지도 검색 버튼 숨김/표시 토글 (일정은 유지, 지도 버튼만 숨김)
+function getHiddenMapSet(tripId){ return new Set(hiddenMapBtns[tripId] || []); }
+function hideMapBtn(itemId){
+  const trip = getSelectedTrip();
+  if(!trip) return;
+  const set = getHiddenMapSet(trip.id);
+  set.add(itemId);
+  hiddenMapBtns[trip.id] = Array.from(set);
+  saveJson(STORAGE_HIDDEN_MAP_KEY, hiddenMapBtns);
+  renderDayContent();
+}
+function showMapBtn(itemId){
+  const trip = getSelectedTrip();
+  if(!trip) return;
+  const set = getHiddenMapSet(trip.id);
+  set.delete(itemId);
+  hiddenMapBtns[trip.id] = Array.from(set);
+  saveJson(STORAGE_HIDDEN_MAP_KEY, hiddenMapBtns);
+  renderDayContent();
+}
+
 function restoreAllHiddenItems(){
   const trip = getSelectedTrip();
   if(!trip) return;
@@ -1371,14 +1512,14 @@ function renderPosterAndHome(){
   const dayObj = trip.days[currentDay] || {label:"DAY 01", short:"1일차", items:[]};
   const dObj = getDayDateObj(trip, currentDay);
   const dateText = dObj ? `${dayObj.short} · ${formatShortDate(dObj)}` : dayObj.short;
-  const names = dayObj.items.map(it => it.name);
+  const cardData = getDayCardData(trip, dayObj);
 
   $("#posterDay").textContent = dayObj.label;
   $("#posterDate").textContent = dateText;
-  $("#posterTitle").textContent = names.length ? names[0] + (names.length > 1 ? ` 외 ${names.length - 1}곳` : "") : `${dayObj.short} 일정 없음`;
-  $("#posterDesc").textContent = names.length ? names.slice(0, 4).join(" → ") : "노션 DB에서 해당 일차 일정을 확인해 주세요";
-  $("#posterChips").innerHTML = names.length
-    ? dayObj.items.slice(0, 4).map((it, i) => `<span class="poster-chip">${i + 1}. ${esc(it.name)}</span>`).join("")
+  $("#posterTitle").textContent = cardData.title;
+  $("#posterDesc").textContent = cardData.desc;
+  $("#posterChips").innerHTML = (cardData.chips && cardData.chips.length)
+    ? cardData.chips.map(ch => `<span class="poster-chip">${esc(ch)}</span>`).join("")
     : `<span class="poster-chip">등록된 항목 없음</span>`;
   $("#dots").innerHTML = trip.days.map((_, j) => `<span class="dot ${j === currentDay ? "active" : ""}"></span>`).join("");
 
@@ -1396,7 +1537,7 @@ function renderPosterAndHome(){
     ? closestDay.items.map((it, idx) => `
         <div class="kv">
           <span>${idx + 1}. ${esc(it.time || "일정")}</span>
-          <b>${esc(it.name)}${it.area ? ` · <span style="color:var(--accent)">${esc(it.area)}</span>` : ""}</b>
+          <b>${esc(it.name)}</b>
         </div>
       `).join("")
     : `<div class="empty-box">등록된 일정이 없습니다.</div>`;
@@ -1426,21 +1567,17 @@ function renderDayContent(){
     return;
   }
 
-  const hiddenSet = getHiddenSet(trip.id);
-  const visibleItems = dayObj.items.filter(it => !hiddenSet.has(it.id));
-  const hiddenCount = dayObj.items.length - visibleItems.length;
-  if(hiddenCount > 0){
-    html += `<div class="hidden-bar"><span>제외한 일정 ${hiddenCount}개 숨김 처리됨</span><button type="button" class="sync-btn" onclick="restoreAllHiddenItems()">전체 복원</button></div>`;
-  }
+  const hiddenMapSet = getHiddenMapSet(trip.id);
   html += `<div class="timeline">`;
-  visibleItems.forEach((it, idx) => {
+  dayObj.items.forEach((it, idx) => {
     const q = encodeURIComponent(`${it.name} ${it.localName || it.addr || ""}`.trim());
     const mapUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+    const isMapHidden = hiddenMapSet.has(it.id);
     html += `
       <div class="event">
         <div class="event-head">
           <div class="event-title-box">
-            <time>${idx + 1}번째${it.time ? ` · ${esc(it.time)}` : ""}${it.area ? ` · ${esc(it.area)}` : ""}</time>
+            ${it.time ? `<time>${esc(it.time)}</time>` : ""}
             <h3>${esc(it.name)}</h3>
             ${it.localName ? `<span class="sub-label">${esc(it.localName)}</span>` : ""}
           </div>
@@ -1452,8 +1589,11 @@ function renderDayContent(){
         ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
         ${it.memo ? `<div class="memo-box">${esc(it.memo)}</div>` : ""}
         <div class="event-actions-row">
-          <a class="mini-btn primary" target="_blank" rel="noopener" href="${mapUrl}">지도 검색</a>
-          <button type="button" class="mini-btn subtle" onclick="hideScheduleItem('${esc(it.id)}')">제외</button>
+          ${isMapHidden
+            ? `<button type="button" class="mini-btn map-toggle-btn" onclick="showMapBtn('${esc(it.id)}')">지도 표시</button>`
+            : `<a class="mini-btn primary" target="_blank" rel="noopener" href="${mapUrl}">지도 검색</a>
+               <button type="button" class="mini-btn subtle" onclick="hideMapBtn('${esc(it.id)}')">지도 제외</button>`
+          }
         </div>
       </div>
     `;
