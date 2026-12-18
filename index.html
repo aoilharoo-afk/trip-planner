@@ -36,7 +36,7 @@ button{cursor:pointer}
 
 .hero{padding:24px 0 12px}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:800}
+.eyebrow{font-size:13px;letter-spacing:.06em;color:var(--accent);font-weight:800}
 .pill{background:var(--pale);color:var(--accent);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
 .hero h1{font-size:27px;line-height:1.22;margin:7px 0 6px;letter-spacing:-.04em}
 .hero p{margin:0;color:var(--muted);font-size:14px}
@@ -50,7 +50,7 @@ button{cursor:pointer}
   border:1px solid var(--line);
   border-radius:14px;
   padding:9px 12px;
-  margin:4px 0 10px;
+  margin:4px 0 12px;
   box-shadow:var(--shadow);
   flex-wrap:wrap;
 }
@@ -72,17 +72,16 @@ button{cursor:pointer}
   color:#fff;
 }
 
-.sync-status-line{
-  display:flex;
+.sync-status-inline{
+  display:inline-flex;
   align-items:center;
-  gap:7px;
-  font-size:12px;
+  gap:6px;
+  font-size:11.5px;
   color:var(--muted);
   font-weight:700;
-  margin:0 0 12px;
-  padding:0 4px;
+  white-space:nowrap;
 }
-.sync-dot{width:8px;height:8px;border-radius:50%;background:#9fb1bc;flex:0 0 auto}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#9fb1bc;flex:0 0 auto}
 .sync-dot.ok{background:#2e9e68}
 .sync-dot.loading{background:#e09a2b;animation:pulse 1s infinite}
 .sync-dot.err{background:#d45353}
@@ -182,8 +181,9 @@ button{cursor:pointer}
 }
 .flight-card small{color:var(--muted);font-size:11.5px;font-weight:700;display:block}
 .flight-card b{display:block;font-size:14.5px;margin:4px 0;color:var(--ink)}
-.flight-card strong{display:block;font-size:17.5px;color:var(--accent);letter-spacing:-.03em;line-height:1.25}
-.flight-card span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;word-break:keep-all}
+.flight-card strong{display:block;font-size:16.5px;color:var(--accent);letter-spacing:-.03em;line-height:1.3}
+.flight-card .flight-dur{display:block;font-size:13.5px;color:var(--accent2);font-weight:800;margin-top:2px}
+.flight-card span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;word-break:keep-all}
 
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:20px 0 10px;gap:8px}
 .section-head h2{font-size:18px;margin:0;letter-spacing:-.03em}
@@ -343,9 +343,9 @@ button{cursor:pointer}
   margin-bottom:10px;
   box-shadow:var(--shadow);
 }
-.kv{display:grid;grid-template-columns:88px 1fr;gap:7px;font-size:13px;padding:7px 0;border-bottom:1px solid #f0f4f7;align-items:center}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid #f0f4f7;align-items:center}
 .kv:last-child{border:0}
-.kv span:first-child{color:var(--muted)}
+.kv span:first-child{color:var(--muted);white-space:nowrap}
 .kv b{font-weight:700;word-break:keep-all}
 
 .inline-date-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -357,6 +357,7 @@ button{cursor:pointer}
   color:var(--ink);
   background:#fff;
 }
+.notion-btn-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 
 .note{
   background:#fff8e9;
@@ -500,12 +501,13 @@ button{cursor:pointer}
 .poster-date-wrap{display:flex;align-items:center}
 .mini-btn.map-toggle-btn{background:var(--pale2);color:var(--accent);border-color:#d4e2ea}
 
+.top-right-group{display:flex;align-items:center;gap:8px}
 .profile-wrap{position:relative;display:inline-flex;align-items:center}
 .avatar-btn{
   width:34px;height:34px;border-radius:50%;
-  border:1.5px solid #c9dce6;
-  background:var(--accent);
-  color:#fff;
+  border:1.5px solid #bdd9ea;
+  background:#d8ecf7;
+  color:#27536e;
   font-size:14px;font-weight:800;
   display:inline-flex;align-items:center;justify-content:center;
   padding:0;
@@ -543,7 +545,8 @@ button{cursor:pointer}
 }
 .profile-pop-avatar{
   width:34px;height:34px;border-radius:50%;
-  background:var(--accent);color:#fff;
+  background:#d8ecf7;color:#27536e;
+  border:1px solid #bdd9ea;
   font-size:14px;font-weight:800;
   display:flex;align-items:center;justify-content:center;
   flex:0 0 auto;
@@ -583,21 +586,27 @@ button{cursor:pointer}
   <div id="listView">
     <header class="hero">
       <div class="topline">
-        <div class="eyebrow">MULTI-TRIP NOTION VIEWER</div>
-        <div class="profile-wrap" id="listProfileWrap">
-          <button type="button" class="avatar-btn guest" id="listAvatarBtn" onclick="toggleProfileMenu(event, 'listProfilePopover')">로그인</button>
-          <div class="profile-popover" id="listProfilePopover">
-            <div class="profile-pop-head" id="listPopHead" style="display:none">
-              <div class="profile-pop-avatar" id="listPopAvatar">A</div>
-              <div class="profile-pop-meta">
-                <div class="profile-pop-status">클라우드 연결됨</div>
-                <div class="profile-pop-email" id="listPopEmail"></div>
+        <div class="eyebrow">TRIPlanner</div>
+        <div class="top-right-group">
+          <div class="sync-status-inline" id="listSyncLine">
+            <span class="sync-dot ok" id="listSyncDot"></span>
+            <span id="listSyncText">최신 상태입니다</span>
+          </div>
+          <div class="profile-wrap" id="listProfileWrap">
+            <button type="button" class="avatar-btn guest" id="listAvatarBtn" onclick="toggleProfileMenu(event, 'listProfilePopover')">로그인</button>
+            <div class="profile-popover" id="listProfilePopover">
+              <div class="profile-pop-head" id="listPopHead" style="display:none">
+                <div class="profile-pop-avatar" id="listPopAvatar">A</div>
+                <div class="profile-pop-meta">
+                  <div class="profile-pop-status">클라우드 연결됨</div>
+                  <div class="profile-pop-email" id="listPopEmail"></div>
+                </div>
               </div>
-            </div>
-            <div class="profile-pop-actions">
-              <button type="button" class="primary" id="listPopSignIn" onclick="firebaseSignIn(); closeProfileMenus()">Google 로그인</button>
-              <button type="button" id="listPopSyncNow" onclick="syncToCloudNow(); closeProfileMenus()" style="display:none">클라우드 저장</button>
-              <button type="button" class="danger" id="listPopSignOut" onclick="firebaseSignOut(); closeProfileMenus()" style="display:none">로그아웃</button>
+              <div class="profile-pop-actions">
+                <button type="button" class="primary" id="listPopSignIn" onclick="firebaseSignIn(); closeProfileMenus()">Google 로그인</button>
+                <button type="button" id="listPopSyncNow" onclick="syncToCloudNow(); closeProfileMenus()" style="display:none">클라우드 저장</button>
+                <button type="button" class="danger" id="listPopSignOut" onclick="firebaseSignOut(); closeProfileMenus()" style="display:none">로그아웃</button>
+              </div>
             </div>
           </div>
         </div>
@@ -630,10 +639,6 @@ button{cursor:pointer}
           <button type="button" class="sync-btn primary" onclick="openNewTripModal()">+ 새 여행 추가</button>
         </div>
       </div>
-      <div class="sync-status-line" id="listSyncLine">
-        <span class="sync-dot ok" id="listSyncDot"></span>
-        <span id="listSyncText">최신 상태입니다</span>
-      </div>
       <div class="trip-grid" id="tripGrid"></div>
     </div>
   </div>
@@ -641,7 +646,11 @@ button{cursor:pointer}
   <div id="detailView" style="display:none">
     <div class="detail-topbar">
       <button type="button" class="back-btn" onclick="goBackToList()">‹ 여행 목록</button>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div class="top-right-group">
+        <div class="sync-status-inline" id="detailSyncLine">
+          <span class="sync-dot ok" id="detailSyncDot"></span>
+          <span id="detailSyncText">동기화 완료</span>
+        </div>
         <button type="button" class="sync-btn" onclick="refreshCurrentTrip()">새로고침</button>
         <div class="profile-wrap" id="detailProfileWrap">
           <button type="button" class="avatar-btn guest" id="detailAvatarBtn" onclick="toggleProfileMenu(event, 'detailProfilePopover')">로그인</button>
@@ -665,17 +674,12 @@ button{cursor:pointer}
 
     <header class="hero" style="padding-top:6px">
       <div class="topline">
-        <div class="eyebrow">NOTION TRIP SCHEDULE</div>
+        <div class="eyebrow">TRIPlanner</div>
         <span class="pill" id="detailDateBadge"></span>
       </div>
       <h1 id="detailTitle"></h1>
       <p id="detailSubtitle"></p>
     </header>
-
-    <div class="sync-status-line" id="detailSyncLine">
-      <span class="sync-dot ok" id="detailSyncDot"></span>
-      <span id="detailSyncText">동기화 완료</span>
-    </div>
 
     <div class="flight-strip" id="flightStrip" style="display:none"></div>
 
@@ -947,6 +951,35 @@ function normalizeDbId(rawInput){
   return s.replace(/-/g, "");
 }
 
+function getNotionDbUrl(gasUrl){
+  const dbId = normalizeDbId(gasUrl);
+  if(/^[0-9a-fA-F]{32}$/.test(dbId)){
+    return `https://www.notion.so/${dbId}`;
+  }
+  return "";
+}
+
+function copySyncUrl(url){
+  if(!url) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(() => {
+      alert("동기화 URL을 복사했습니다.");
+    }).catch(() => {
+      fallbackCopyText(url);
+    });
+  } else {
+    fallbackCopyText(url);
+  }
+}
+function fallbackCopyText(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); alert("동기화 URL을 복사했습니다."); }catch(e){}
+  document.body.removeChild(ta);
+}
+
 function updateDbCounter(){
   const raw = $("#dbCodeInput").value.trim();
   const cleanLen = raw.replace(/-/g, "").length;
@@ -1045,7 +1078,16 @@ function formatFlightRouteAndTime(item, fallbackLabel){
   const route = `${orig} → ${dest}`;
   const tm = String(item.time || "").replace(/~/g, " → ");
   const dur = calcDurationLabel(item.time);
-  return { route, timeText: `${tm || "00:00 → 00:00"} ${dur}`.trim() };
+  return { route, timeText: tm || "00:00 → 00:00", durText: dur };
+}
+
+function formatFlightTimeHtml(rawTime, fallbackDur){
+  const s = String(rawTime || "").trim();
+  const m = s.match(/^(.*?)\s*(\([^)]+\))$/);
+  if(m){
+    return `<strong>${esc(m[1].trim())}</strong><span class="flight-dur">${esc(m[2].trim())}</span>`;
+  }
+  return `<strong>${esc(s)}</strong>${fallbackDur ? `<span class="flight-dur">${esc(fallbackDur)}</span>` : ""}`;
 }
 
 function getOverride(tripId, key){
@@ -1066,16 +1108,18 @@ function extractFlightCards(trip){
     const ov = getOverride(trip.id, slotKey);
     const dObj = item ? getDayDateObj(trip, item.dayIdx) : null;
     const dateTag = dObj ? formatShortDate(dObj) : (item ? item.dayLabel : "");
-    const autoFmt = item ? formatFlightRouteAndTime(item, label) : { route:"ICN → CTS", timeText:"00:00 → 00:00 (0h 0m)" };
+    const autoFmt = item ? formatFlightRouteAndTime(item, label) : { route:"ICN → CTS", timeText:"00:00 → 00:00", durText:"" };
     const mainRoute = ov && ov.main ? ov.main : autoFmt.route;
-    const timeLine = ov && ov.sub ? ov.sub : autoFmt.timeText;
+    const timeHtml = ov && ov.sub
+      ? formatFlightTimeHtml(ov.sub, "")
+      : formatFlightTimeHtml(autoFmt.timeText, autoFmt.durText);
     const memoLine = ov && ov.memo !== undefined ? ov.memo : (item ? (item.desc || item.area || "") : "");
     return `
       <div class="flight-card">
         <button type="button" class="card-edit-btn" onclick="openCardEditModal('${slotKey}','${label} 항공편')">수정</button>
         <small>${label}${dateTag ? ` · ${esc(dateTag)}` : ""}</small>
         <b>${esc(mainRoute)}</b>
-        <strong>${esc(timeLine)}</strong>
+        ${timeHtml}
         <span>${esc(memoLine)}</span>
       </div>
     `;
@@ -1344,7 +1388,7 @@ async function addTripByFullUrl(fullUrl){
   if(!cleanUrl) return;
   saveBaseExecUrl(cleanUrl);
   setSyncUI($("#emptySyncDot"), $("#emptySyncText"), "loading", "노션에서 여행 데이터를 불러오는 중...");
-  setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "노션에서 여행 데이터를 불러오는 중...");
+  setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "불러오는 중...");
   try{
     const parsed = await fetchTripFromUrl(cleanUrl);
     const existing = trips.find(t => t.gasUrl === cleanUrl);
@@ -1359,18 +1403,18 @@ async function addTripByFullUrl(fullUrl){
     }
     saveTrips(trips);
     renderAll();
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", `'${parsed.title}' 동기화 완료 (${parsed.totalItems}개 · ${parsed.syncedAt})`);
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "동기화 완료");
   }catch(err){
     console.error(err);
     setSyncUI($("#emptySyncDot"), $("#emptySyncText"), "err", "불러오기 실패");
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "불러오기 실패 · DB ID/권한 확인");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "불러오기 실패");
     alert("노션 데이터를 불러오지 못했습니다.\nDB ID(32자리)와 Apps Script 배포 권한을 확인해 주세요.");
   }
 }
 
 async function refreshAllTrips(){
   if(!trips.length) return;
-  setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "노션 최신 일정 업데이트 중...");
+  setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "업데이트 중...");
   try{
     for(const t of trips){
       const parsed = await fetchTripFromUrl(t.gasUrl);
@@ -1378,27 +1422,26 @@ async function refreshAllTrips(){
     }
     saveTrips(trips);
     renderAll();
-    const nowTime = new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", `전체 여행 업데이트 완료 · ${nowTime}`);
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "업데이트 완료");
   }catch(err){
     console.error(err);
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "업데이트 실패 · 네트워크/노션 연결 확인");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "업데이트 실패");
   }
 }
 
 async function refreshCurrentTrip(){
   const trip = getSelectedTrip();
   if(!trip) return;
-  setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "loading", "노션에서 최신 일정 업데이트 중...");
+  setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "loading", "업데이트 중...");
   try{
     const parsed = await fetchTripFromUrl(trip.gasUrl);
     Object.assign(trip, parsed);
     saveTrips(trips);
     renderAll();
-    setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", `'${trip.title}' 최신 동기화 완료 · ${parsed.syncedAt}`);
+    setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", "동기화 완료");
   }catch(err){
     console.error(err);
-    setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "err", "업데이트 실패 · 네트워크/노션 연결 확인");
+    setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "err", "업데이트 실패");
   }
 }
 
@@ -1410,7 +1453,7 @@ function openTripDetail(id){
   currentPanel = "home";
   window.scrollTo(0, 0);
   renderAll();
-  setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", `최근 동기화 ${trip.syncedAt || "방금"}`);
+  setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", "동기화 완료");
 }
 
 function goBackToList(){
@@ -1578,9 +1621,9 @@ function renderPosterAndHome(){
     ? `${closestDay.label} · ${formatShortDate(closestDateObj)}`
     : `${closestDay.label} · ${closestDay.short}`;
   $("#homePreviewList").innerHTML = closestDay.items.length
-    ? closestDay.items.map((it, idx) => `
+    ? closestDay.items.map(it => `
         <div class="kv">
-          <span>${idx + 1}. ${esc(it.time || "일정")}</span>
+          <span>${esc(it.time || "일정")}</span>
           <b>${esc(it.name)}</b>
         </div>
       `).join("")
@@ -1648,6 +1691,8 @@ function renderDayContent(){
 
 function renderTripMeta(trip){
   const savedStart = startDates[trip.id] || trip.startDate || "";
+  const notionUrl = getNotionDbUrl(trip.gasUrl);
+  const safeGasUrl = esc(trip.gasUrl).replace(/'/g, "&#39;");
   $("#tripMetaCard").innerHTML = `
     <div class="kv"><span>여행명</span><b>${esc(trip.title)}</b></div>
     <div class="kv">
@@ -1659,7 +1704,13 @@ function renderTripMeta(trip){
     </div>
     <div class="kv"><span>기간</span><b>${esc(trip.period || (savedStart ? `${savedStart}부터 ${trip.days.length}일` : "출발일을 입력하면 자동 계산됩니다"))}</b></div>
     <div class="kv"><span>총 일정</span><b>${trip.days.length}일 · ${trip.totalItems || 0}개 항목</b></div>
-    <div class="kv"><span>동기화 URL</span><b style="word-break:break-all;font-size:12px">${esc(trip.gasUrl)}</b></div>
+    <div class="kv">
+      <span>동기화 노션</span>
+      <div class="notion-btn-row">
+        ${notionUrl ? `<a class="mini-btn primary" target="_blank" rel="noopener" href="${notionUrl}">노션 열기</a>` : ""}
+        <button type="button" class="mini-btn subtle" onclick="copySyncUrl('${safeGasUrl}')">URL 복사</button>
+      </div>
+    </div>
   `;
 }
 
@@ -1795,7 +1846,6 @@ function updateAuthUI(user){
     if(popAv) popAv.textContent = initial || "A";
     if(popEm) popEm.textContent = emailStr;
     if(signIn) signIn.style.display = signedIn ? "none" : "block";
-    if(syncNow) syncNow.style.display = signedIn ? "block" : "block";
     if(syncNow) syncNow.style.display = signedIn ? "block" : "none";
     if(signOut) signOut.style.display = signedIn ? "block" : "none";
   });
@@ -1863,11 +1913,11 @@ async function pushStateToFirestore(user){
 
 window.firebaseSignIn = async function(){
   try{
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "Google 로그인 진행 중...");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "로그인 중...");
     await signInWithPopup(auth, provider);
   }catch(err){
     console.error(err);
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "로그인 취소 또는 도메인 확인 필요");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "로그인 실패");
     alert("Google 로그인에 실패했습니다.\nFirebase Authentication → 승인된 도메인에 GitHub Pages 도메인이 등록되어 있는지 확인해 주세요.");
   }
 };
@@ -1883,13 +1933,13 @@ window.firebaseSignOut = async function(){
 window.syncToCloudNow = async function(){
   if(!currentUser) return;
   try{
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "클라우드에 저장 중...");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "저장 중...");
     await pushStateToFirestore(currentUser);
-    const nowTime = new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", `클라우드 저장 완료 · ${nowTime}`);
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "클라우드 저장 완료");
+    setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", "클라우드 저장 완료");
   }catch(err){
     console.error(err);
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "클라우드 저장 실패 · Firestore 규칙 확인");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "저장 실패");
   }
 };
 
@@ -1899,12 +1949,11 @@ window.scheduleCloudSync = function(){
   syncTimer = setTimeout(async () => {
     try{
       await pushStateToFirestore(currentUser);
-      const nowTime = new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
-      setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", `자동 동기화 완료 · ${nowTime}`);
-      setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", `자동 동기화 완료 · ${nowTime}`);
+      setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "클라우드 동기화 완료");
+      setSyncUI($("#detailSyncDot"), $("#detailSyncText"), "ok", "클라우드 동기화 완료");
     }catch(err){
       console.error(err);
-      setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "자동 동기화 실패 · 규칙 확인");
+      setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "동기화 실패");
     }
   }, 700);
 };
@@ -1915,7 +1964,7 @@ onAuthStateChanged(auth, async (user) => {
   if(!user) return;
 
   try{
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "클라우드 데이터 불러오는 중...");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "loading", "불러오는 중...");
     const ref = doc(db, "users", user.uid, "planner", "state");
     const snap = await getDoc(ref);
     if(snap.exists()){
@@ -1927,21 +1976,21 @@ onAuthStateChanged(auth, async (user) => {
         setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "클라우드 동기화 완료");
       } else if(hasLocalTrips){
         await pushStateToFirestore(user);
-        setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "로컬 여행 데이터를 클라우드에 업로드했습니다");
+        setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "클라우드 동기화 완료");
       } else {
         setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "최신 상태입니다");
       }
     } else {
       if(trips.length > 0){
         await pushStateToFirestore(user);
-        setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "기존 로컬 데이터를 클라우드에 첫 저장했습니다");
+        setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "클라우드 동기화 완료");
       } else {
         setSyncUI($("#listSyncDot"), $("#listSyncText"), "ok", "최신 상태입니다");
       }
     }
   }catch(err){
     console.error(err);
-    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "클라우드 불러오기 실패 · Firestore 규칙 확인");
+    setSyncUI($("#listSyncDot"), $("#listSyncText"), "err", "동기화 실패");
   }
 });
 </script>
