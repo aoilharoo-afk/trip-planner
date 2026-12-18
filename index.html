@@ -95,16 +95,17 @@ button{cursor:pointer}
 }
 .trip-tile{
   position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   border-radius:14px;
-  padding:14px 32px 14px 14px;
+  padding:14px 36px;
   font-size:14.5px;
   font-weight:800;
   color:#23333d;
-  text-align:left;
+  text-align:center;
   box-shadow:var(--shadow);
   overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
   transition:transform .12s ease;
 }
 .trip-tile:active{transform:scale(.98)}
@@ -125,59 +126,131 @@ button{cursor:pointer}
   background:rgba(255,255,255,.55);
 }
 
-.sync-bar{
+/* 여행 기록 캘린더 (연간 뷰 / 월간 뷰) */
+.cal-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:15px;
+  box-shadow:var(--shadow);
+  margin-top:6px;
+}
+.cal-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:9px 12px;
-  margin:4px 0 14px;
-  box-shadow:var(--shadow);
+  margin-bottom:12px;
   flex-wrap:wrap;
 }
-.sync-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}
-.empty-simple{
-  padding:48px 16px;
-  text-align:center;
-  color:var(--muted);
-  font-size:14.5px;
-  line-height:1.6;
+.cal-nav{display:flex;align-items:center;gap:6px}
+.cal-title{font-size:16px;font-weight:900;letter-spacing:-.02em;min-width:112px;text-align:center}
+.cal-arrow{
+  width:30px;height:30px;border-radius:9px;
+  border:1px solid var(--line);background:var(--pale2);color:var(--accent);
+  font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;
 }
+.cal-mode-switch{
+  display:inline-flex;background:var(--pale2);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px;
+}
+.cal-mode-switch button{
+  border:0;background:transparent;color:var(--muted);
+  font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px;
+}
+.cal-mode-switch button.active{background:#fff;color:var(--accent);box-shadow:0 2px 6px rgba(31,49,61,.08)}
 
-.detail-topbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:14px 0 6px;
+.year-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
 }
-.back-btn{
-  border:1px solid var(--line);
-  background:#fff;
-  color:var(--accent);
+@media (max-width:540px){
+  .year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.mini-month{
+  border:1px solid #e7eff4;
+  border-radius:13px;
+  padding:9px 8px 10px;
+  background:#fcfdfe;
+}
+.mini-month-title{
+  font-size:12px;font-weight:900;color:var(--ink);
+  margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;
+}
+.mini-month-title button{
+  border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:800;padding:0;
+}
+.cal-dow{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  text-align:center;font-size:9.5px;font-weight:800;color:var(--muted);margin-bottom:3px;
+}
+.mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.mini-day{
+  position:relative;
+  height:24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:700;color:var(--ink);
+  border-radius:5px;
+  user-select:none;
+}
+.mini-day.muted{color:#c0ccd3}
+.mini-day.has-trip{cursor:pointer;font-weight:900}
+.mini-bar{
+  position:absolute;left:0;right:0;bottom:1px;
+  height:4px;border-radius:999px;
+}
+.mini-bar.spill{opacity:.42;border-bottom:1px dashed rgba(35,51,61,.25)}
+
+/* 월간 뷰 */
+.month-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.month-day{
+  position:relative;
+  min-height:52px;
+  border:1px solid #edf3f7;
   border-radius:10px;
-  padding:7px 12px;
-  font-size:13px;
-  font-weight:800;
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  box-shadow:var(--shadow);
+  padding:5px 4px 12px;
+  background:#fff;
+  display:flex;flex-direction:column;align-items:center;
+  font-size:12.5px;font-weight:700;
+}
+.month-day.muted{background:#f8fbfd;color:#b8c5cd}
+.month-day.has-trip{cursor:pointer;border-color:#d4e3ec}
+.month-bars{
+  position:absolute;left:3px;right:3px;bottom:4px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.month-bar{height:5px;border-radius:999px}
+.month-bar.spill{opacity:.42}
+
+.cal-legend{
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid #eef3f7;
+}
+.cal-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:4px 10px;font-size:11.5px;font-weight:800;color:var(--ink);
+}
+.cal-chip-dot{width:9px;height:9px;border-radius:50%}
+
+.sync-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:9px 12px;margin:4px 0 14px;box-shadow:var(--shadow);flex-wrap:wrap;
+}
+.sync-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}
+.empty-simple{padding:48px 16px;text-align:center;color:var(--muted);font-size:14.5px;line-height:1.6}
+
+.detail-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0 6px}
+.back-btn{
+  border:1px solid var(--line);background:#fff;color:var(--accent);
+  border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;
+  display:inline-flex;align-items:center;gap:4px;box-shadow:var(--shadow);
 }
 
 .flight-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}
 .flight-card{
-  position:relative;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:22px 14px 14px;
-  box-shadow:var(--shadow);
-  text-align:center;
-  min-width:0;
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:22px 14px 14px;box-shadow:var(--shadow);text-align:center;min-width:0;
 }
 .flight-card small{color:var(--muted);font-size:11.5px;font-weight:700;display:block}
 .flight-card b{display:block;font-size:14.5px;margin:4px 0;color:var(--ink)}
@@ -190,26 +263,11 @@ button{cursor:pointer}
 .section-head p{font-size:12px;color:var(--muted);margin:0}
 
 .poster{
-  border-radius:22px;
-  overflow:hidden;
-  background:linear-gradient(140deg,#e3eff5,#f6f4ec);
-  min-height:195px;
-  padding:19px 19px 36px;
-  position:relative;
-  box-shadow:var(--shadow);
-  border:1px solid #d9e6ed;
-  touch-action:pan-y;
-  cursor:pointer;
-  user-select:none;
+  border-radius:22px;overflow:hidden;background:linear-gradient(140deg,#e3eff5,#f6f4ec);
+  min-height:195px;padding:19px 19px 36px;position:relative;box-shadow:var(--shadow);
+  border:1px solid #d9e6ed;touch-action:pan-y;cursor:pointer;user-select:none;
 }
-.poster:after{
-  content:"";
-  position:absolute;
-  width:180px;height:180px;
-  border-radius:50%;
-  right:-45px;top:-48px;
-  background:rgba(255,255,255,.5);
-}
+.poster:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-45px;top:-48px;background:rgba(255,255,255,.5)}
 .poster-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
 .poster-day{font-size:12px;font-weight:900;color:var(--accent);letter-spacing:.12em}
 .poster-date{font-size:13px;color:var(--muted);font-weight:700}
@@ -224,57 +282,23 @@ button{cursor:pointer}
 .circle-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--accent);font-size:19px;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
 
 .navtabs{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:6px;
-  position:sticky;
-  top:0;
-  z-index:20;
-  padding:10px 0;
-  background:rgba(250,252,253,.94);
-  backdrop-filter:blur(12px);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;z-index:20;
+  padding:10px 0;background:rgba(250,252,253,.94);backdrop-filter:blur(12px);
 }
-.navtabs button{
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:10px 4px;
-  background:#fff;
-  color:var(--muted);
-  font-size:12.5px;
-  font-weight:800;
-  white-space:nowrap;
-}
+.navtabs button{border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:#fff;color:var(--muted);font-size:12.5px;font-weight:800;white-space:nowrap}
 .navtabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .panel{display:none}
 .panel.active{display:block}
 
 .essential-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.essential-card{
-  position:relative;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:14px;
-  box-shadow:var(--shadow);
-  min-width:0;
-}
+.essential-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);min-width:0}
 .essential-icon{font-size:19px;margin-bottom:6px;display:block}
 .essential-card h3{font-size:14px;margin:0 0 5px;color:var(--ink);letter-spacing:-.02em}
 .essential-card p{font-size:12.5px;margin:0;color:var(--muted);line-height:1.45;word-break:keep-all}
 .essential-card b{color:var(--ink)}
 
 .day-switch{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
-.day-switch button{
-  flex:0 0 auto;
-  border:1px solid var(--line);
-  background:#fff;
-  color:var(--muted);
-  border-radius:999px;
-  padding:8px 13px;
-  font-size:12.5px;
-  font-weight:800;
-  white-space:nowrap;
-}
+.day-switch button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:800;white-space:nowrap}
 .day-switch button.active{background:var(--pale);border-color:#c2d7e3;color:var(--accent)}
 .day-banner{background:var(--pale2);border:1px solid var(--line);padding:15px 16px;border-radius:17px;margin:4px 0 14px}
 .day-banner h2{margin:0;font-size:18px;letter-spacing:-.03em}
@@ -282,303 +306,88 @@ button{cursor:pointer}
 
 .timeline{position:relative;margin:12px 0 0 6px;padding-left:20px;border-left:2px solid #d5e3eb}
 .event{position:relative;padding:0 0 18px 9px}
-.event:before{
-  content:"";
-  position:absolute;
-  width:10px;height:10px;
-  border-radius:50%;
-  background:var(--accent2);
-  left:-26px;top:7px;
-  border:3px solid var(--cream);
-  box-shadow:0 0 0 1px #c3d6e0;
-}
+.event:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent2);left:-26px;top:7px;border:3px solid var(--cream);box-shadow:0 0 0 1px #c3d6e0}
 .event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .event-title-box{flex:1;min-width:0}
 .event time{font-size:14px;color:var(--accent);font-weight:900;display:block;letter-spacing:-.01em}
 .event h3{font-size:16px;margin:2px 0 2px;letter-spacing:-.02em}
 .sub-label{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .event p{font-size:13px;color:var(--muted);margin:5px 0 7px;word-break:keep-all}
-.event .memo-box{
-  font-size:12px;
-  color:#4f6878;
-  background:#eef5f9;
-  border:1px solid #d7e6ef;
-  padding:8px 11px;
-  border-radius:10px;
-  margin-top:6px;
-  line-height:1.45;
-  word-break:keep-all;
-}
+.event .memo-box{font-size:12px;color:#4f6878;background:#eef5f9;border:1px solid #d7e6ef;padding:8px 11px;border-radius:10px;margin-top:6px;line-height:1.45;word-break:keep-all}
 .order-btns{display:flex;gap:4px;flex:0 0 auto;margin-top:2px}
-.order-btn{
-  width:28px;height:28px;
-  border-radius:8px;
-  border:1px solid var(--line);
-  background:#fff;
-  color:var(--accent);
-  font-size:11px;
-  font-weight:900;
-  display:inline-flex;align-items:center;justify-content:center;padding:0;
-}
+.order-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--accent);font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .order-btn:disabled{opacity:.3;cursor:default}
 
-.mini-btn{
-  display:inline-flex;align-items:center;justify-content:center;
-  text-decoration:none;
-  border:1px solid #d4e2ea;
-  background:#fff;
-  color:var(--accent);
-  padding:7px 11px;
-  border-radius:10px;
-  font-size:12px;
-  font-weight:800;
-}
+.mini-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #d4e2ea;background:#fff;color:var(--accent);padding:7px 11px;border-radius:10px;font-size:12px;font-weight:800}
 .mini-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 
-.guide-card{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:15px;
-  margin-bottom:10px;
-  box-shadow:var(--shadow);
-}
+.guide-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px;box-shadow:var(--shadow)}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid #f0f4f7;align-items:center}
 .kv:last-child{border:0}
 .kv span:first-child{color:var(--muted);white-space:nowrap}
 .kv b{font-weight:700;word-break:keep-all}
 
 .inline-date-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.inline-date-row input[type="date"]{
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:6px 8px;
-  font-size:13px;
-  color:var(--ink);
-  background:#fff;
-}
+.inline-date-row input[type="date"]{border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px;color:var(--ink);background:#fff}
 .notion-btn-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 
-.note{
-  background:#fff8e9;
-  border:1px solid #f0e5c9;
-  border-radius:13px;
-  padding:12px 13px;
-  color:#756343;
-  font-size:12.5px;
-  margin:12px 0;
-  line-height:1.5;
-}
-.empty-box{
-  background:#fff;
-  border:1px dashed #c7d8e2;
-  border-radius:16px;
-  padding:22px 16px;
-  text-align:center;
-  color:var(--muted);
-  font-size:13.5px;
-}
+.note{background:#fff8e9;border:1px solid #f0e5c9;border-radius:13px;padding:12px 13px;color:#756343;font-size:12.5px;margin:12px 0;line-height:1.5}
+.empty-box{background:#fff;border:1px dashed #c7d8e2;border-radius:16px;padding:22px 16px;text-align:center;color:var(--muted);font-size:13.5px}
 
-.modal-backdrop{
-  position:fixed;inset:0;
-  background:rgba(19,34,44,.52);
-  z-index:60;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  backdrop-filter:blur(4px);
-}
+.modal-backdrop{position:fixed;inset:0;background:rgba(19,34,44,.52);z-index:60;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 .modal-backdrop.open{display:flex}
-.modal-card{
-  background:#fff;width:100%;max-width:440px;
-  border-radius:20px;padding:20px;
-  box-shadow:0 16px 40px rgba(0,0,0,.2);
-  max-height:88vh;overflow-y:auto;
-}
+.modal-card{background:#fff;width:100%;max-width:440px;border-radius:20px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.2);max-height:88vh;overflow-y:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .modal-head h3{margin:0;font-size:18px;letter-spacing:-.03em}
 .modal-close{border:0;background:var(--pale2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:18px;display:grid;place-items:center}
 
-.db-input-row{
-  display:flex;
-  align-items:stretch;
-  border:1.5px solid var(--accent);
-  border-radius:12px;
-  overflow:hidden;
-  background:#fff;
-}
-.db-prefix{
-  background:var(--pale2);
-  color:var(--accent);
-  font-size:12px;
-  font-weight:800;
-  padding:11px 10px;
-  display:flex;
-  align-items:center;
-  border-right:1px solid var(--line);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:52%;
-  user-select:all;
-}
-.db-code-input{
-  flex:1;
-  min-width:0;
-  border:0;
-  outline:none;
-  padding:11px 12px;
-  font-size:14px;
-  font-weight:700;
-  letter-spacing:.02em;
-  background:#fff;
-  color:var(--ink);
-}
-.db-counter{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:6px;
-  font-size:11.5px;
-  color:var(--muted);
-}
+.db-input-row{display:flex;align-items:stretch;border:1.5px solid var(--accent);border-radius:12px;overflow:hidden;background:#fff}
+.db-prefix{background:var(--pale2);color:var(--accent);font-size:12px;font-weight:800;padding:11px 10px;display:flex;align-items:center;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%;user-select:all}
+.db-code-input{flex:1;min-width:0;border:0;outline:none;padding:11px 12px;font-size:14px;font-weight:700;letter-spacing:.02em;background:#fff;color:var(--ink)}
+.db-counter{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--muted)}
 .db-counter strong.ready{color:#2e9e68}
 .form-hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45}
-.link-btn{
-  background:none;border:0;padding:0;color:var(--accent);
-  font-size:11.5px;font-weight:800;text-decoration:underline;
-}
+.link-btn{background:none;border:0;padding:0;color:var(--accent);font-size:11.5px;font-weight:800;text-decoration:underline}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions button{flex:1;padding:11px;border-radius:12px;font-size:14px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--muted)}
 .modal-actions button.submit{background:var(--accent);border-color:var(--accent);color:#fff}
 
-.bottom-nav{
-  position:fixed;bottom:0;left:0;right:0;z-index:30;
-  background:rgba(255,255,255,.95);
-  border-top:1px solid var(--line);
-  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-  display:flex;justify-content:center;
-  backdrop-filter:blur(12px);
-}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.95);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;backdrop-filter:blur(12px)}
 .bottom-inner{width:100%;max-width:720px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.bottom-inner button{
-  border:0;background:transparent;color:var(--muted);
-  font-size:11px;padding:4px 2px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-}
+.bottom-inner button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .bottom-inner button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .bottom-inner button.active{color:var(--accent);font-weight:900}
 
-.card-edit-btn{
-  position:absolute;top:10px;right:10px;z-index:4;
-  border:1px solid var(--line);background:rgba(255,255,255,.92);
-  color:var(--accent);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;
-}
+.card-edit-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--accent);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800}
 .event-actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
 .mini-btn.subtle{background:var(--pale2);color:var(--muted);border-color:var(--line)}
 .field-group{margin-bottom:11px}
 .field-group label{display:block;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:4px}
-.field-group input,.field-group select{
-  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--ink);background:#fff;
-}
+.field-group input,.field-group select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--ink);background:#fff}
 .icon-picker{display:flex;flex-wrap:wrap;gap:6px}
-.icon-opt{
-  border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:16px;line-height:1;
-}
+.icon-opt{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:16px;line-height:1}
 .icon-opt.active{border-color:var(--accent);background:var(--pale)}
 
-.poster-edit-btn{
-  border:1px solid rgba(59,110,140,.25);
-  background:rgba(255,255,255,.85);
-  color:var(--accent);
-  border-radius:8px;
-  padding:3px 8px;
-  font-size:11.5px;
-  font-weight:800;
-  margin-left:8px;
-}
+.poster-edit-btn{border:1px solid rgba(59,110,140,.25);background:rgba(255,255,255,.85);color:var(--accent);border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800;margin-left:8px}
 .poster-date-wrap{display:flex;align-items:center}
 .mini-btn.map-toggle-btn{background:var(--pale2);color:var(--accent);border-color:#d4e2ea}
 
 .top-right-group{display:flex;align-items:center;gap:8px}
 .profile-wrap{position:relative;display:inline-flex;align-items:center}
-.avatar-btn{
-  width:34px;height:34px;border-radius:50%;
-  border:1.5px solid #bdd9ea;
-  background:#d8ecf7;
-  color:#27536e;
-  font-size:14px;font-weight:800;
-  display:inline-flex;align-items:center;justify-content:center;
-  padding:0;
-  box-shadow:var(--shadow);
-  transition:transform .12s ease;
-}
+.avatar-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid #bdd9ea;background:#d8ecf7;color:#27536e;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:var(--shadow);transition:transform .12s ease}
 .avatar-btn:active{transform:scale(.95)}
-.avatar-btn.guest{
-  background:var(--pale);
-  color:var(--accent);
-  font-size:11px;
-  width:auto;
-  padding:0 11px;
-  border-radius:999px;
-}
-.profile-popover{
-  position:absolute;
-  top:42px;
-  right:0;
-  width:236px;
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:14px;
-  box-shadow:0 12px 28px rgba(31,49,61,.14);
-  padding:13px;
-  z-index:50;
-  display:none;
-}
+.avatar-btn.guest{background:var(--pale);color:var(--accent);font-size:11px;width:auto;padding:0 11px;border-radius:999px}
+.profile-popover{position:absolute;top:42px;right:0;width:236px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 28px rgba(31,49,61,.14);padding:13px;z-index:50;display:none}
 .profile-popover.open{display:block}
-.profile-pop-head{
-  display:flex;align-items:center;gap:10px;
-  padding-bottom:10px;
-  margin-bottom:10px;
-  border-bottom:1px solid var(--line);
-}
-.profile-pop-avatar{
-  width:34px;height:34px;border-radius:50%;
-  background:#d8ecf7;color:#27536e;
-  border:1px solid #bdd9ea;
-  font-size:14px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;
-  flex:0 0 auto;
-}
+.profile-pop-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.profile-pop-avatar{width:34px;height:34px;border-radius:50%;background:#d8ecf7;color:#27536e;border:1px solid #bdd9ea;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .profile-pop-meta{min-width:0}
 .profile-pop-status{font-size:11px;font-weight:800;color:#1f7a4d}
-.profile-pop-email{
-  font-size:12px;color:var(--muted);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
+.profile-pop-email{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-pop-actions{display:flex;flex-direction:column;gap:6px}
-.profile-pop-actions button{
-  width:100%;
-  border:1px solid var(--line);
-  background:var(--pale2);
-  color:var(--accent);
-  border-radius:9px;
-  padding:8px 10px;
-  font-size:12.5px;
-  font-weight:800;
-  text-align:center;
-}
-.profile-pop-actions button.primary{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#fff;
-}
-.profile-pop-actions button.danger{
-  background:#fff;
-  color:#b84545;
-  border-color:#efd4d4;
-}
+.profile-pop-actions button{width:100%;border:1px solid var(--line);background:var(--pale2);color:var(--accent);border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:800;text-align:center}
+.profile-pop-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.profile-pop-actions button.danger{background:#fff;color:#b84545;border-color:#efd4d4}
 </style>
 </head>
 <body>
@@ -640,6 +449,22 @@ button{cursor:pointer}
         </div>
       </div>
       <div class="trip-grid" id="tripGrid"></div>
+
+      <section class="cal-card" id="tripCalendarCard">
+        <div class="cal-head">
+          <div class="cal-nav">
+            <button type="button" class="cal-arrow" onclick="shiftCalendar(-1)" aria-label="이전">‹</button>
+            <div class="cal-title" id="calTitle">2026년</div>
+            <button type="button" class="cal-arrow" onclick="shiftCalendar(1)" aria-label="다음">›</button>
+          </div>
+          <div class="cal-mode-switch">
+            <button type="button" id="calModeYearBtn" class="active" onclick="setCalendarMode('year')">연간</button>
+            <button type="button" id="calModeMonthBtn" onclick="setCalendarMode('month')">월간</button>
+          </div>
+        </div>
+        <div id="calBody"></div>
+        <div class="cal-legend" id="calLegend"></div>
+      </section>
     </div>
   </div>
 
@@ -851,16 +676,17 @@ const STORAGE_OVERRIDES_KEY = "multi_trip_card_overrides_v1";
 const STORAGE_HIDDEN_KEY = "multi_trip_hidden_items_v1";
 const STORAGE_DAY_CARDS_KEY = "multi_trip_day_cards_v1";
 const STORAGE_HIDDEN_MAP_KEY = "multi_trip_hidden_map_btns_v1";
+const STORAGE_CAL_PREF_KEY = "multi_trip_cal_pref_v1";
 
 const PASTEL_PALETTE = [
-  { bg:"#f9e2e7", border:"#ecc7d0" },
-  { bg:"#e3eef9", border:"#c5d9ee" },
-  { bg:"#e4f4ea", border:"#c4e4d0" },
-  { bg:"#fdf0d9", border:"#f0dbb4" },
-  { bg:"#efe6f8", border:"#d8c7ec" },
-  { bg:"#fce8dc", border:"#f0cfb9" },
-  { bg:"#e0f3f5", border:"#bee1e6" },
-  { bg:"#f3e8e2", border:"#e2cfc5" }
+  { bg:"#f9e2e7", border:"#ecc7d0", bar:"#e8a8b7" },
+  { bg:"#e3eef9", border:"#c5d9ee", bar:"#9cc0e6" },
+  { bg:"#e4f4ea", border:"#c4e4d0", bar:"#9bd3b1" },
+  { bg:"#fdf0d9", border:"#f0dbb4", bar:"#ecc785" },
+  { bg:"#efe6f8", border:"#d8c7ec", bar:"#c3a6e3" },
+  { bg:"#fce8dc", border:"#f0cfb9", bar:"#e8b292" },
+  { bg:"#e0f3f5", border:"#bee1e6", bar:"#94cfd8" },
+  { bg:"#f3e8e2", border:"#e2cfc5", bar:"#d2b4a4" }
 ];
 
 const WEEKDAYS = ["일","월","화","수","목","금","토"];
@@ -891,6 +717,7 @@ let cardOverrides = loadJson(STORAGE_OVERRIDES_KEY, {});
 let hiddenItems = loadJson(STORAGE_HIDDEN_KEY, {});
 let dayCardsMap = loadJson(STORAGE_DAY_CARDS_KEY, {});
 let hiddenMapBtns = loadJson(STORAGE_HIDDEN_MAP_KEY, {});
+let calPref = loadJson(STORAGE_CAL_PREF_KEY, { mode:"year", year:new Date().getFullYear(), month:new Date().getMonth() });
 
 function getPastelForTrip(tripId){
   if(colorMap[tripId]) return colorMap[tripId];
@@ -964,9 +791,7 @@ function copySyncUrl(url){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(() => {
       alert("동기화 URL을 복사했습니다.");
-    }).catch(() => {
-      fallbackCopyText(url);
-    });
+    }).catch(() => fallbackCopyText(url));
   } else {
     fallbackCopyText(url);
   }
@@ -1004,12 +829,16 @@ function setSyncUI(dotEl, textEl, state, msg){
   if(textEl) textEl.textContent = msg;
 }
 
+function parseYmd(str){
+  const m = String(str || "").match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if(!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
 function getDayDateObj(trip, dayIdx){
   const baseStr = startDates[trip.id] || trip.startDate || "";
-  if(!baseStr) return null;
-  const m = String(baseStr).match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-  if(!m) return null;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const d = parseYmd(baseStr);
+  if(!d) return null;
   d.setDate(d.getDate() + dayIdx);
   return d;
 }
@@ -1023,6 +852,139 @@ function saveStartDateForTrip(tripId, val){
   else { startDates[tripId] = val; }
   saveJson(STORAGE_START_DATES_KEY, startDates);
   renderAll();
+}
+
+/* 캘린더: 출발일 + 일수 기반 스팬 계산 (시작월 vs 다음달 이월 구분) */
+function getTripSpans(){
+  const spans = [];
+  trips.forEach(trip => {
+    const baseStr = startDates[trip.id] || trip.startDate || "";
+    const start = parseYmd(baseStr);
+    if(!start) return;
+    const len = Math.max(1, (trip.days && trip.days.length) || 1);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + len - 1);
+    const pastel = getPastelForTrip(trip.id);
+    spans.push({
+      tripId: trip.id,
+      title: trip.title,
+      start,
+      end,
+      color: pastel.bar || pastel.border || "#9cc0e6",
+      bg: pastel.bg
+    });
+  });
+  return spans;
+}
+
+function toDayKey(d){
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function setCalendarMode(mode){
+  calPref.mode = mode === "month" ? "month" : "year";
+  saveJson(STORAGE_CAL_PREF_KEY, calPref);
+  renderCalendar();
+}
+
+function shiftCalendar(delta){
+  if(calPref.mode === "year"){
+    calPref.year += delta;
+  } else {
+    const d = new Date(calPref.year, calPref.month + delta, 1);
+    calPref.year = d.getFullYear();
+    calPref.month = d.getMonth();
+  }
+  saveJson(STORAGE_CAL_PREF_KEY, calPref);
+  renderCalendar();
+}
+
+function openMonthInView(year, month){
+  calPref.mode = "month";
+  calPref.year = year;
+  calPref.month = month;
+  saveJson(STORAGE_CAL_PREF_KEY, calPref);
+  renderCalendar();
+}
+
+function renderCalendar(){
+  const card = $("#tripCalendarCard");
+  if(!card) return;
+  const spans = getTripSpans();
+  $("#calModeYearBtn").classList.toggle("active", calPref.mode === "year");
+  $("#calModeMonthBtn").classList.toggle("active", calPref.mode === "month");
+
+  const mapByDay = new Map();
+  spans.forEach(sp => {
+    const cur = new Date(sp.start.getFullYear(), sp.start.getMonth(), sp.start.getDate());
+    while(cur <= sp.end){
+      const key = toDayKey(cur);
+      if(!mapByDay.has(key)) mapByDay.set(key, []);
+      const isSpill = (cur.getFullYear() !== sp.start.getFullYear()) || (cur.getMonth() !== sp.start.getMonth());
+      mapByDay.get(key).push({ tripId: sp.tripId, color: sp.color, spill: isSpill });
+      cur.setDate(cur.getDate() + 1);
+    }
+  });
+
+  if(calPref.mode === "year"){
+    $("#calTitle").textContent = `${calPref.year}년`;
+    let html = `<div class="year-grid">`;
+    for(let m = 0; m < 12; m++){
+      const first = new Date(calPref.year, m, 1);
+      const startDow = first.getDay();
+      const daysInMonth = new Date(calPref.year, m + 1, 0).getDate();
+      html += `<div class="mini-month">`;
+      html += `<div class="mini-month-title"><span>${m + 1}월</span><button type="button" onclick="openMonthInView(${calPref.year},${m})">확대</button></div>`;
+      html += `<div class="cal-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>`;
+      html += `<div class="mini-days">`;
+      for(let i = 0; i < startDow; i++){
+        html += `<div class="mini-day muted"></div>`;
+      }
+      for(let day = 1; day <= daysInMonth; day++){
+        const dObj = new Date(calPref.year, m, day);
+        const hits = mapByDay.get(toDayKey(dObj)) || [];
+        const topHit = hits[0] || null;
+        const clickAttr = topHit ? `onclick="openTripDetail('${topHit.tripId}')"` : "";
+        const bars = hits.slice(0, 2).map((h, idx) =>
+          `<span class="mini-bar ${h.spill ? "spill" : ""}" style="background:${h.color};bottom:${1 + idx * 4}px"></span>`
+        ).join("");
+        html += `<div class="mini-day ${topHit ? "has-trip" : ""}" ${clickAttr}>${day}${bars}</div>`;
+      }
+      html += `</div></div>`;
+    }
+    html += `</div>`;
+    $("#calBody").innerHTML = html;
+  } else {
+    $("#calTitle").textContent = `${calPref.year}년 ${calPref.month + 1}월`;
+    const first = new Date(calPref.year, calPref.month, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(calPref.year, calPref.month + 1, 0).getDate();
+    let html = `<div class="cal-dow" style="font-size:11.5px;margin-bottom:6px"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>`;
+    html += `<div class="month-days">`;
+    for(let i = 0; i < startDow; i++){
+      html += `<div class="month-day muted"></div>`;
+    }
+    for(let day = 1; day <= daysInMonth; day++){
+      const dObj = new Date(calPref.year, calPref.month, day);
+      const hits = mapByDay.get(toDayKey(dObj)) || [];
+      const topHit = hits[0] || null;
+      const clickAttr = topHit ? `onclick="openTripDetail('${topHit.tripId}')"` : "";
+      const bars = hits.map(h =>
+        `<span class="month-bar ${h.spill ? "spill" : ""}" style="background:${h.color}"></span>`
+      ).join("");
+      html += `<div class="month-day ${topHit ? "has-trip" : ""}" ${clickAttr}><span>${day}</span><div class="month-bars">${bars}</div></div>`;
+    }
+    html += `</div>`;
+    $("#calBody").innerHTML = html;
+  }
+
+  $("#calLegend").innerHTML = spans.length
+    ? spans.map(sp => `
+        <button type="button" class="cal-chip" onclick="openTripDetail('${sp.tripId}')">
+          <span class="cal-chip-dot" style="background:${sp.color}"></span>
+          <span>${esc(sp.title)}</span>
+        </button>
+      `).join("")
+    : `<span style="font-size:12px;color:var(--muted)">여행 정보 탭에서 출발일을 설정하면 캘린더에 표시됩니다.</span>`;
 }
 
 function shouldShowFlightCards(trip){
@@ -1301,10 +1263,8 @@ function showMapBtn(itemId){
 
 function getClosestDayIndex(trip){
   const baseStr = startDates[trip.id] || trip.startDate || "";
-  if(!baseStr || !trip.days.length) return 0;
-  const m = String(baseStr).match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-  if(!m) return 0;
-  const start = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const start = parseYmd(baseStr);
+  if(!start || !trip.days.length) return 0;
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const diff = Math.round((today - start) / 86400000);
@@ -1587,11 +1547,12 @@ function renderTripGrid(){
     const pastel = getPastelForTrip(t.id);
     return `
       <div class="trip-tile" style="background:${pastel.bg};border:1px solid ${pastel.border}" onclick="openTripDetail('${t.id}')" role="button" tabindex="0">
-        ${esc(t.title)}
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
         <span class="rm-tile" onclick="deleteTrip(event, '${t.id}')" title="삭제">×</span>
       </div>
     `;
   }).join("");
+  renderCalendar();
 }
 
 function renderPosterAndHome(){
@@ -1861,6 +1822,7 @@ function collectPlannerPayload(){
     hiddenItems: loadJson(STORAGE_HIDDEN_KEY, {}),
     dayCardsMap: loadJson(STORAGE_DAY_CARDS_KEY, {}),
     hiddenMapBtns: loadJson(STORAGE_HIDDEN_MAP_KEY, {}),
+    calPref: loadJson(STORAGE_CAL_PREF_KEY, calPref),
     updatedAt: serverTimestamp()
   };
 }
@@ -1898,6 +1860,10 @@ function applyCloudPayload(data){
     if(data.hiddenMapBtns && typeof data.hiddenMapBtns === "object"){
       hiddenMapBtns = data.hiddenMapBtns;
       saveJson(STORAGE_HIDDEN_MAP_KEY, hiddenMapBtns);
+    }
+    if(data.calPref && typeof data.calPref === "object"){
+      calPref = { ...calPref, ...data.calPref };
+      saveJson(STORAGE_CAL_PREF_KEY, calPref);
     }
   } finally {
     window.__applyingCloudState = false;
