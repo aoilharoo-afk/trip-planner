@@ -201,27 +201,26 @@ button{cursor:pointer}
 }
 .mini-bar.spill{opacity:.42;border-bottom:1px dashed rgba(35,51,61,.25)}
 
-/* 월간 뷰 */
-.month-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+/* 월간 뷰: 박스 없이 숫자만 + 인접 월 이월 날짜 */
+.month-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .month-day{
   position:relative;
-  min-height:52px;
-  border:1px solid #edf3f7;
-  border-radius:10px;
-  padding:5px 4px 12px;
-  background:#fff;
+  min-height:46px;
+  padding:5px 2px 12px;
+  background:transparent;
+  border:0;
   display:flex;flex-direction:column;align-items:center;
-  font-size:12.5px;font-weight:700;
+  font-size:13px;font-weight:700;color:var(--ink);
 }
-.month-day.muted{background:#f8fbfd;color:#b8c5cd}
-.month-day.has-trip{cursor:pointer;border-color:#d4e3ec}
+.month-day.outside{color:#bcc8d0;font-weight:500}
+.month-day.has-trip{cursor:pointer}
 .month-bars{
-  position:absolute;left:3px;right:3px;bottom:4px;
+  position:absolute;left:2px;right:2px;bottom:3px;
   display:flex;flex-direction:column;gap:2px;
 }
-.month-bar{height:5px;border-radius:999px}
-.month-bar.spill{opacity:.42}
-
+.month-bar{height:4.5px;border-radius:999px}
+.month-bar.spill{opacity:.38}
+  
 .cal-legend{
   display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid #eef3f7;
 }
@@ -717,7 +716,7 @@ let cardOverrides = loadJson(STORAGE_OVERRIDES_KEY, {});
 let hiddenItems = loadJson(STORAGE_HIDDEN_KEY, {});
 let dayCardsMap = loadJson(STORAGE_DAY_CARDS_KEY, {});
 let hiddenMapBtns = loadJson(STORAGE_HIDDEN_MAP_KEY, {});
-let calPref = loadJson(STORAGE_CAL_PREF_KEY, { mode:"year", year:new Date().getFullYear(), month:new Date().getMonth() });
+let calPref = loadJson(STORAGE_CAL_PREF_KEY, { mode:"month", year:new Date().getFullYear(), month:new Date().getMonth() });
 
 function getPastelForTrip(tripId){
   if(colorMap[tripId]) return colorMap[tripId];
@@ -919,8 +918,7 @@ function renderCalendar(){
     while(cur <= sp.end){
       const key = toDayKey(cur);
       if(!mapByDay.has(key)) mapByDay.set(key, []);
-      const isSpill = (cur.getFullYear() !== sp.start.getFullYear()) || (cur.getMonth() !== sp.start.getMonth());
-      mapByDay.get(key).push({ tripId: sp.tripId, color: sp.color, spill: isSpill });
+      mapByDay.get(key).push({ tripId: sp.tripId, color: sp.color });
       cur.setDate(cur.getDate() + 1);
     }
   });
@@ -945,7 +943,7 @@ function renderCalendar(){
         const topHit = hits[0] || null;
         const clickAttr = topHit ? `onclick="openTripDetail('${topHit.tripId}')"` : "";
         const bars = hits.slice(0, 2).map((h, idx) =>
-          `<span class="mini-bar ${h.spill ? "spill" : ""}" style="background:${h.color};bottom:${1 + idx * 4}px"></span>`
+          `<span class="mini-bar" style="background:${h.color};bottom:${1 + idx * 4}px"></span>`
         ).join("");
         html += `<div class="mini-day ${topHit ? "has-trip" : ""}" ${clickAttr}>${day}${bars}</div>`;
       }
@@ -958,20 +956,21 @@ function renderCalendar(){
     const first = new Date(calPref.year, calPref.month, 1);
     const startDow = first.getDay();
     const daysInMonth = new Date(calPref.year, calPref.month + 1, 0).getDate();
+    const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+    const gridStart = new Date(calPref.year, calPref.month, 1 - startDow);
+
     let html = `<div class="cal-dow" style="font-size:11.5px;margin-bottom:6px"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>`;
     html += `<div class="month-days">`;
-    for(let i = 0; i < startDow; i++){
-      html += `<div class="month-day muted"></div>`;
-    }
-    for(let day = 1; day <= daysInMonth; day++){
-      const dObj = new Date(calPref.year, calPref.month, day);
+    for(let i = 0; i < totalCells; i++){
+      const dObj = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      const isOutside = dObj.getMonth() !== calPref.month || dObj.getFullYear() !== calPref.year;
       const hits = mapByDay.get(toDayKey(dObj)) || [];
       const topHit = hits[0] || null;
       const clickAttr = topHit ? `onclick="openTripDetail('${topHit.tripId}')"` : "";
       const bars = hits.map(h =>
-        `<span class="month-bar ${h.spill ? "spill" : ""}" style="background:${h.color}"></span>`
+        `<span class="month-bar ${isOutside ? "spill" : ""}" style="background:${h.color}"></span>`
       ).join("");
-      html += `<div class="month-day ${topHit ? "has-trip" : ""}" ${clickAttr}><span>${day}</span><div class="month-bars">${bars}</div></div>`;
+      html += `<div class="month-day ${isOutside ? "outside" : ""} ${topHit ? "has-trip" : ""}" ${clickAttr}><span>${dObj.getDate()}</span><div class="month-bars">${bars}</div></div>`;
     }
     html += `</div>`;
     $("#calBody").innerHTML = html;
