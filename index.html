@@ -726,7 +726,11 @@ let cardOverrides = loadJson(STORAGE_OVERRIDES_KEY, {});
 let hiddenItems = loadJson(STORAGE_HIDDEN_KEY, {});
 let dayCardsMap = loadJson(STORAGE_DAY_CARDS_KEY, {});
 let hiddenMapBtns = loadJson(STORAGE_HIDDEN_MAP_KEY, {});
-let calPref = loadJson(STORAGE_CAL_PREF_KEY, { mode:"month", year:new Date().getFullYear(), month:new Date().getMonth() });
+let calPref = loadJson(STORAGE_CAL_PREF_KEY, {
+  mode: "month",
+  year: new Date().getFullYear(),
+  month: new Date().getMonth()
+});
 
 function getPastelForTrip(tripId){
   if(colorMap[tripId]) return colorMap[tripId];
@@ -1874,7 +1878,12 @@ function applyCloudPayload(data){
       saveJson(STORAGE_HIDDEN_MAP_KEY, hiddenMapBtns);
     }
     if(data.calPref && typeof data.calPref === "object"){
-      calPref = { ...calPref, ...data.calPref };
+      const now = new Date();
+      calPref = {
+        mode: data.calPref.mode || "month",
+        year: now.getFullYear(),
+        month: now.getMonth()
+      };
       saveJson(STORAGE_CAL_PREF_KEY, calPref);
     }
   } finally {
