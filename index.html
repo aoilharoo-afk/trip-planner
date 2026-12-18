@@ -220,6 +220,16 @@ button{cursor:pointer}
 }
 .month-bar{height:4.5px;border-radius:999px}
 .month-bar.spill{opacity:.38}
+.month-dot,
+.mini-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin:0 auto;
+}
+.mini-dot{width:5px;height:5px}
+.month-dot.spill,
+.mini-dot.spill{opacity:.38}
   
 .cal-legend{
   display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid #eef3f7;
@@ -868,6 +878,7 @@ function getTripSpans(){
       title: trip.title,
       start,
       end,
+      daysCount: len,
       color: pastel.bar || pastel.border || "#9cc0e6",
       bg: pastel.bg
     });
@@ -918,7 +929,7 @@ function renderCalendar(){
     while(cur <= sp.end){
       const key = toDayKey(cur);
       if(!mapByDay.has(key)) mapByDay.set(key, []);
-      mapByDay.get(key).push({ tripId: sp.tripId, color: sp.color });
+      mapByDay.get(key).push({ tripId: sp.tripId, color: sp.color, isSingle: sp.daysCount === 1 });
       cur.setDate(cur.getDate() + 1);
     }
   });
@@ -943,7 +954,9 @@ function renderCalendar(){
         const topHit = hits[0] || null;
         const clickAttr = topHit ? `onclick="openTripDetail('${topHit.tripId}')"` : "";
         const bars = hits.slice(0, 2).map((h, idx) =>
-          `<span class="mini-bar" style="background:${h.color};bottom:${1 + idx * 4}px"></span>`
+          h.isSingle
+          ? `<span class="mini-dot" style="background:${h.color};margin-bottom:${idx * 3}px"></span>`
+          : `<span class="mini-bar" style="background:${h.color};bottom:${1 + idx * 4}px"></span>`
         ).join("");
         html += `<div class="mini-day ${topHit ? "has-trip" : ""}" ${clickAttr}>${day}${bars}</div>`;
       }
