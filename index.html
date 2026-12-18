@@ -490,6 +490,31 @@ button{cursor:pointer}
 }
 .bottom-inner button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .bottom-inner button.active{color:var(--accent);font-weight:900}
+
+/* 카드 우측 상단 수정/제외 버튼 */
+.card-edit-btn{
+  position:absolute;top:10px;right:10px;z-index:4;
+  border:1px solid var(--line);background:rgba(255,255,255,.92);
+  color:var(--accent);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;
+}
+.flight-card,.essential-card{position:relative}
+.event-actions-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.mini-btn.subtle{background:var(--pale2);color:var(--muted);border-color:var(--line)}
+.hidden-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;
+}
+.field-group{margin-bottom:11px}
+.field-group label{display:block;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:4px}
+.field-group input,.field-group select{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--ink);background:#fff;
+}
+.icon-picker{display:flex;flex-wrap:wrap;gap:6px}
+.icon-opt{
+  border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:16px;line-height:1;
+}
+.icon-opt.active{border-color:var(--accent);background:var(--pale)}
+
 </style>
 </head>
 <body>
@@ -536,7 +561,7 @@ button{cursor:pointer}
         <span id="listSyncText">최신 상태입니다</span>
       </div>
       <div class="trip-grid" id="tripGrid"></div>
-      <div class="pick-guide">위에서 여행 카드를 하나 누르면 해당 여행 화면으로 이동합니다.</div>
+      
     </div>
   </div>
 
@@ -644,6 +669,39 @@ button{cursor:pointer}
   </div>
 </div>
 
+
+<!-- 핵심정보/항공편 커스텀 편집 모달 -->
+<div class="modal-backdrop" id="cardEditModal" onclick="if(event.target===this)closeCardEditModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="editModalTitle">카드 수정</h3>
+      <button type="button" class="modal-close" onclick="closeCardEditModal()" aria-label="닫기">×</button>
+    </div>
+    <form onsubmit="handleCardEditSubmit(event)">
+      <div class="field-group" id="editIconGroup">
+        <label>아이콘 선택</label>
+        <div class="icon-picker" id="iconPicker"></div>
+      </div>
+      <div class="field-group">
+        <label id="editLabel1">제목 / 노선</label>
+        <input id="editInput1" type="text" placeholder="예: ICN → CTS">
+      </div>
+      <div class="field-group">
+        <label id="editLabel2">시간 / 요약</label>
+        <input id="editInput2" type="text" placeholder="예: 07:40 → 10:20 (2h 40m)">
+      </div>
+      <div class="field-group">
+        <label id="editLabel3">부가 메모</label>
+        <input id="editInput3" type="text" placeholder="예: 이스타항공 · 터미널 1">
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="resetCurrentCardOverride()">노션 값으로 복원</button>
+        <button type="submit" class="submit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="bottom-nav" id="bottomNav" style="display:none">
   <div class="bottom-inner">
     <button class="active" data-panel="home" aria-label="홈">
@@ -668,6 +726,8 @@ const STORAGE_TRIPS_KEY = "multi_trip_notion_app_v1";
 const STORAGE_BASE_URL_KEY = "multi_trip_notion_base_url_v1";
 const STORAGE_COLORS_KEY = "multi_trip_pastel_colors_v1";
 const STORAGE_START_DATES_KEY = "multi_trip_start_dates_v1";
+const STORAGE_OVERRIDES_KEY = "multi_trip_card_overrides_v1";
+const STORAGE_HIDDEN_KEY = "multi_trip_hidden_items_v1";
 
 const PASTEL_PALETTE = [
   { bg:"#f9e2e7", border:"#ecc7d0" },
@@ -701,6 +761,8 @@ function saveJson(key, val){
 
 let colorMap = loadJson(STORAGE_COLORS_KEY, {});
 let startDates = loadJson(STORAGE_START_DATES_KEY, {});
+let cardOverrides = loadJson(STORAGE_OVERRIDES_KEY, {});
+let hiddenItems = loadJson(STORAGE_HIDDEN_KEY, {});
 
 function getPastelForTrip(tripId){
   if(colorMap[tripId]) return colorMap[tripId];
@@ -810,64 +872,197 @@ function shouldShowFlightCards(trip){
   return false;
 }
 
+function cityToIata(text){
+  const s = String(text || "").toLowerCase();
+  if(/인천|icn/.test(s)) return "ICN";
+  if(/김포|gmp/.test(s)) return "GMP";
+  if(/청주|cjj/.test(s)) return "CJJ";
+  if(/제주|cju/.test(s)) return "CJU";
+  if(/신치토세|삿포로|cts/.test(s)) return "CTS";
+  if(/프라하|prg/.test(s)) return "PRG";
+  if(/취리히|zrh/.test(s)) return "ZRH";
+  if(/로마|fco/.test(s)) return "FCO";
+  if(/도쿄|나리타|nrt/.test(s)) return "NRT";
+  if(/하네다|hnd/.test(s)) return "HND";
+  if(/오사카|간사이|kix/.test(s)) return "KIX";
+  if(/후쿠오카|fuk/.test(s)) return "FUK";
+  if(/오키나와|나하|oka/.test(s)) return "OKA";
+  if(/상하이|pvg/.test(s)) return "PVG";
+  if(/몰타|mla/.test(s)) return "MLA";
+  return "";
+}
+
+function calcDurationLabel(timeStr){
+  const m = String(timeStr || "").match(/(\d{1,2}):(\d{2})\s*[~→-]\s*(\d{1,2}):(\d{2})/);
+  if(!m) return "";
+  let start = Number(m[1]) * 60 + Number(m[2]);
+  let end = Number(m[3]) * 60 + Number(m[4]);
+  if(end < start) end += 24 * 60;
+  const diff = end - start;
+  return `(${Math.floor(diff / 60)}h ${diff % 60}m)`;
+}
+
+function formatFlightRouteAndTime(item, fallbackLabel){
+  const raw = `${item.name} ${item.desc}`;
+  const parts = raw.split(/→|->|-/).map(p => p.trim()).filter(Boolean);
+  let orig = cityToIata(parts[0] || raw);
+  let dest = cityToIata(parts[1] || raw);
+  if(!orig && fallbackLabel === "가는 편") orig = "ICN";
+  if(!dest && fallbackLabel === "가는 편") dest = "CTS";
+  if(!orig && fallbackLabel === "오는 편") orig = "CTS";
+  if(!dest && fallbackLabel === "오는 편") dest = "ICN";
+  const route = `${orig} → ${dest}`;
+  const tm = String(item.time || "").replace(/~/g, " → ");
+  const dur = calcDurationLabel(item.time);
+  return { route, timeText: `${tm || "00:00 → 00:00"} ${dur}`.trim() };
+}
+
+function getOverride(tripId, key){
+  return (cardOverrides[tripId] && cardOverrides[tripId][key]) || null;
+}
+
 function extractFlightCards(trip){
   const allItems = [];
   trip.days.forEach((d, dIdx) => {
     d.items.forEach(it => allItems.push({ ...it, dayIdx: dIdx, dayLabel: d.short }));
   });
-  const flights = allItems.filter(it => /항공편|비행기|출국|귀국|진에어|대한항공|아시아나|제주항공|티웨이|에어부산|이스타|핀에어|루프트한자|피치/.test(`${it.name} ${it.desc} ${it.memo}`));
-  const outbound = flights[0] || allItems.find(it => /인천|김포|청주|출발/.test(it.name));
+  const flights = allItems.filter(it => /(항공편|비행기|출국|귀국|진에어|대한항공|아시아나|제주항공|티웨이|에어부산|이스타|핀에어|루프트한자|피치)/.test(`${it.name} ${it.desc} ${it.memo}`) && !/체크인|수속/.test(it.name));
+  const outbound = flights[0] || null;
   const inbound = flights.length > 1 ? flights[flights.length - 1] : null;
   if(!outbound && !inbound) return "";
-  const buildCard = (label, item) => {
-    if(!item) return `<div class="flight-card"><small>${label}</small><b>미정</b><strong>시간 확인 필요</strong><span>노션에 항공편 추가</span></div>`;
-    const dObj = getDayDateObj(trip, item.dayIdx);
-    const dateTag = dObj ? formatShortDate(dObj) : item.dayLabel;
+
+  const buildCard = (slotKey, label, item) => {
+    const ov = getOverride(trip.id, slotKey);
+    const dObj = item ? getDayDateObj(trip, item.dayIdx) : null;
+    const dateTag = dObj ? formatShortDate(dObj) : (item ? item.dayLabel : "");
+    const autoFmt = item ? formatFlightRouteAndTime(item, label) : { route:"ICN → CTS", timeText:"00:00 → 00:00 (0h 0m)" };
+    const mainRoute = ov && ov.main ? ov.main : autoFmt.route;
+    const timeLine = ov && ov.sub ? ov.sub : autoFmt.timeText;
+    const memoLine = ov && ov.memo !== undefined ? ov.memo : (item ? (item.desc || item.area || "") : "");
     return `
       <div class="flight-card">
-        <small>${label} · ${esc(dateTag)}</small>
-        <b>${esc(item.name)}</b>
-        <strong>${esc(item.time || "시간 미입력")}</strong>
-        <span>${esc(item.desc || item.area || "")}</span>
+        <button type="button" class="card-edit-btn" onclick="openCardEditModal('${slotKey}','${label} 항공편')">수정</button>
+        <small>${label}${dateTag ? ` · ${esc(dateTag)}` : ""}</small>
+        <b>${esc(mainRoute)}</b>
+        <strong>${esc(timeLine)}</strong>
+        <span>${esc(memoLine)}</span>
       </div>
     `;
   };
-  return buildCard("가는 편", outbound) + buildCard("오는 편", inbound);
+  return buildCard("flight_out", "가는 편", outbound) + buildCard("flight_in", "오는 편", inbound);
 }
 
-// 홈 "여행 핵심 정보" 자동 추출
+// 홈 "여행 핵심 정보" 자동 추출 (항목 중복 방지 + 사용자 수정/아이콘 변경 지원)
 function extractEssentialCards(trip){
   const allItems = [];
   trip.days.forEach((d, dIdx) => d.items.forEach(it => allItems.push({ ...it, dayIdx: dIdx, dayLabel: d.short })));
-  const findFirst = re => allItems.find(it => re.test(`${it.name} ${it.desc} ${it.memo}`));
-  const cards = [];
+  const usedIds = new Set();
 
-  const flight = findFirst(/항공편|비행기|출국|귀국|진에어|대한항공|아시아나|제주항공|티웨이/);
-  if(flight){
-    cards.push({ icon:"✈️", title:"항공편 이용", main: flight.name, sub: `${flight.dayLabel} ${flight.time || ""}`.trim() });
+  const pickItem = (re, excludeRe) => allItems.find(it => {
+    if(usedIds.has(it.id)) return false;
+    const hay = `${it.name} ${it.desc} ${it.memo}`;
+    if(excludeRe && excludeRe.test(hay)) return false;
+    return re.test(hay);
+  });
+
+  const defs = [
+    { key:"ess_flight", icon:"✈️", title:"항공편 이용", item: pickItem(/(항공편|비행기|진에어|대한항공|아시아나|제주항공|티웨이|에어부산|이스타|핀에어|루프트한자|피치|출국|귀국)/, /체크인|수속|호텔|숙소|버스/) || pickItem(/공항|체크인|출국\s*수속/) },
+    { key:"ess_hotel",  icon:"🏨", title:"숙소 이용",   item: pickItem(/(호텔|리조트|료칸|숙소|체크인|에어비앤비|펜션|포르자|타키모토칸|타마노유|휘닉스)/, /공항|수속|버스|항공편/) },
+    { key:"ess_car",    icon:"🚗", title:"주요 이동/교통", item: pickItem(/(렌터카|렌트|셔틀|차량|픽업|투어버스|공항버스|야간열차|기차|열차|SBB|도난버스|도난\s*버스|버스)/, /항공편|호텔|료칸/) },
+    { key:"ess_spot",   icon:"📍", title:"핵심 일정",   item: pickItem(/(투어|전망대|온천|한라산|성|미술관|박물관|비에이|오타루|코미노|바티칸|우피치|지옥계곡|시장)/) || allItems.find(it => !usedIds.has(it.id)) || allItems[0] }
+  ];
+
+  const cards = defs.map(d => {
+    if(d.item) usedIds.add(d.item.id);
+    const ov = getOverride(trip.id, d.key);
+    const icon = (ov && ov.icon) || d.icon;
+    const main = (ov && ov.main) || (d.item ? d.item.name : "노션에서 확인");
+    const sub = (ov && ov.sub !== undefined) ? ov.sub : (d.item ? (d.item.memo || `${d.item.dayLabel}${d.item.time ? " " + d.item.time : ""}`) : "");
+    return { key:d.key, title:d.title, icon, main, sub, hasItem:!!d.item };
+  }).filter(c => c.hasItem || getOverride(trip.id, c.key));
+
+  if(!cards.length){
+    return `<div class="essential-card" style="grid-column:1/-1"><span class="essential-icon">🗓️</span><h3>핵심 정보 대기 중</h3><p>노션 일정이 등록되면 자동으로 표시됩니다.</p></div>`;
   }
-  const hotel = findFirst(/호텔|리조트|료칸|숙소|체크인|에어비앤비|펜션|포르자|타키모토칸|타마노유/);
-  if(hotel){
-    cards.push({ icon:"🏨", title:"숙소 이용", main: hotel.name, sub: hotel.memo || hotel.desc || `${hotel.dayLabel} 체크인` });
-  }
-  const car = findFirst(/렌터카|렌트|셔틀|차량|픽업|투어버스|공항버스|야간열차|기차|열차|SBB|도난버스/);
-  if(car){
-    cards.push({ icon:"🚗", title:"주요 이동/교통", main: car.name, sub: `${car.dayLabel} ${car.time || ""}`.trim() });
-  }
-  const highlight = findFirst(/투어|전망대|온천|한라산|성|미술관|박물관|비에이|오타루|코미노|바티칸|우피치/);
-  if(highlight){
-    cards.push({ icon:"📍", title:"핵심 일정", main: highlight.name, sub: `${highlight.dayLabel} ${highlight.time || ""}`.trim() });
-  }
-  if(!cards.length && allItems.length){
-    cards.push({ icon:"🗓️", title:"첫 일정", main: allItems[0].name, sub: `${allItems[0].dayLabel} ${allItems[0].time || ""}`.trim() });
-  }
-  return cards.slice(0, 4).map(c => `
+
+  return cards.map(c => `
     <div class="essential-card">
-      <span class="essential-icon">${c.icon}</span>
+      <button type="button" class="card-edit-btn" onclick="openCardEditModal('${c.key}','${esc(c.title)}')">수정</button>
+      <span class="essential-icon">${esc(c.icon)}</span>
       <h3>${esc(c.title)}</h3>
       <p><b>${esc(c.main)}</b>${c.sub ? `<br>${esc(c.sub)}` : ""}</p>
     </div>
   `).join("");
+}
+
+let editingSlotKey = "";
+const ICON_CHOICES = ["✈️","🏨","🚗","📍","🗓️","🚆","🚌","🍽️","♨️","📷","🎟️","🧳"];
+
+function openCardEditModal(slotKey, title){
+  const trip = getSelectedTrip();
+  if(!trip) return;
+  editingSlotKey = slotKey;
+  $("#editModalTitle").textContent = `${title} 수정`;
+  const isFlight = slotKey.startsWith("flight_");
+  $("#editIconGroup").style.display = isFlight ? "none" : "block";
+  const ov = getOverride(trip.id, slotKey) || {};
+  $("#iconPicker").innerHTML = ICON_CHOICES.map(ic => `<button type="button" class="icon-opt ${(ov.icon||"📍")===ic?"active":""}" onclick="selectIconOpt(this,'${ic}')">${ic}</button>`).join("");
+  $("#editInput1").value = ov.main || "";
+  $("#editInput2").value = ov.sub || "";
+  $("#editInput3").value = ov.memo || "";
+  $("#cardEditModal").classList.add("open");
+}
+function selectIconOpt(el, ic){
+  document.querySelectorAll(".icon-opt").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  el.dataset.picked = ic;
+}
+function closeCardEditModal(){ $("#cardEditModal").classList.remove("open"); editingSlotKey = ""; }
+function handleCardEditSubmit(e){
+  e.preventDefault();
+  const trip = getSelectedTrip();
+  if(!trip || !editingSlotKey) return;
+  if(!cardOverrides[trip.id]) cardOverrides[trip.id] = {};
+  const activeIcon = document.querySelector(".icon-opt.active");
+  cardOverrides[trip.id][editingSlotKey] = {
+    icon: activeIcon ? activeIcon.textContent : "📍",
+    main: $("#editInput1").value.trim(),
+    sub: $("#editInput2").value.trim(),
+    memo: $("#editInput3").value.trim()
+  };
+  saveJson(STORAGE_OVERRIDES_KEY, cardOverrides);
+  closeCardEditModal();
+  renderAll();
+}
+function resetCurrentCardOverride(){
+  const trip = getSelectedTrip();
+  if(!trip || !editingSlotKey) return;
+  if(cardOverrides[trip.id]){
+    delete cardOverrides[trip.id][editingSlotKey];
+    saveJson(STORAGE_OVERRIDES_KEY, cardOverrides);
+  }
+  closeCardEditModal();
+  renderAll();
+}
+
+function getHiddenSet(tripId){ return new Set(hiddenItems[tripId] || []); }
+function hideScheduleItem(itemId){
+  const trip = getSelectedTrip();
+  if(!trip) return;
+  const set = getHiddenSet(trip.id);
+  set.add(itemId);
+  hiddenItems[trip.id] = Array.from(set);
+  saveJson(STORAGE_HIDDEN_KEY, hiddenItems);
+  renderDayContent();
+  renderPosterAndHome();
+}
+function restoreAllHiddenItems(){
+  const trip = getSelectedTrip();
+  if(!trip) return;
+  delete hiddenItems[trip.id];
+  saveJson(STORAGE_HIDDEN_KEY, hiddenItems);
+  renderDayContent();
+  renderPosterAndHome();
 }
 
 // 오늘 기준 가장 가까운 날 계산 (여행 중엔 당일, 전엔 1일차, 후엔 마지막 날)
@@ -913,7 +1108,7 @@ function parseNotionResponse(payload, fullUrl){
       area: String(row.area || row["권역"] || "").trim(),
       desc: String(row.desc || row["설명"] || "").trim(),
       memo: String(row.memo || row["메모"] || row.sub || row["유의사항"] || "").trim(),
-      localName: String(row.localName || row.localLang || row["현지 언어"] || row["현지언어"] || row["현지표기"] || "").trim(),
+      localName: String(row.localName || row.localLang || row["현지 언어"] || row["현지언어"] || row["현지표기"] || row.jp || row["일본어"] || "").trim(),
       addr: String(row.addr || row["주소"] || "").trim()
     };
     if(!dayMap.has(dayNum)) dayMap.set(dayNum, []);
@@ -1152,6 +1347,7 @@ posterEl.addEventListener("touchend", e => {
     setDay(currentDay + (dx < 0 ? 1 : -1));
   } else if(!touchMoved){
     showPanel("schedule");
+    $("#schedule").scrollIntoView({behavior:"smooth", block:"start"});
   }
 }, {passive:true});
 
@@ -1230,8 +1426,14 @@ function renderDayContent(){
     return;
   }
 
+  const hiddenSet = getHiddenSet(trip.id);
+  const visibleItems = dayObj.items.filter(it => !hiddenSet.has(it.id));
+  const hiddenCount = dayObj.items.length - visibleItems.length;
+  if(hiddenCount > 0){
+    html += `<div class="hidden-bar"><span>제외한 일정 ${hiddenCount}개 숨김 처리됨</span><button type="button" class="sync-btn" onclick="restoreAllHiddenItems()">전체 복원</button></div>`;
+  }
   html += `<div class="timeline">`;
-  dayObj.items.forEach((it, idx) => {
+  visibleItems.forEach((it, idx) => {
     const q = encodeURIComponent(`${it.name} ${it.localName || it.addr || ""}`.trim());
     const mapUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
     html += `
@@ -1249,8 +1451,9 @@ function renderDayContent(){
         </div>
         ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
         ${it.memo ? `<div class="memo-box">${esc(it.memo)}</div>` : ""}
-        <div class="place-actions">
+        <div class="event-actions-row">
           <a class="mini-btn primary" target="_blank" rel="noopener" href="${mapUrl}">지도 검색</a>
+          <button type="button" class="mini-btn subtle" onclick="hideScheduleItem('${esc(it.id)}')">제외</button>
         </div>
       </div>
     `;
