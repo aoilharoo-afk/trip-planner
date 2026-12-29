@@ -397,6 +397,29 @@ button{cursor:pointer}
 .profile-pop-actions button{width:100%;border:1px solid var(--line);background:var(--pale2);color:var(--accent);border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:800;text-align:center}
 .profile-pop-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .profile-pop-actions button.danger{background:#fff;color:#b84545;border-color:#efd4d4}
+.cal-title-btn{
+  border:0;background:transparent;color:var(--ink);
+  font-size:16px;font-weight:900;letter-spacing:-.02em;
+  padding:4px 8px;border-radius:9px;
+}
+.cal-title-btn:hover{background:var(--pale2)}
+.cal-today-btn{
+  border:1px solid var(--line);background:#fff;color:var(--accent);
+  border-radius:9px;padding:5px 9px;font-size:12px;font-weight:800;
+}
+.cal-picker-pop{
+  position:relative;display:inline-flex;align-items:center;
+}
+.cal-picker-panel{
+  position:absolute;top:38px;left:50%;transform:translateX(-50%);
+  z-index:25;background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:10px;box-shadow:0 12px 28px rgba(31,49,61,.14);display:none;
+}
+.cal-picker-panel.open{display:flex;gap:6px;align-items:center}
+.cal-picker-panel input[type="month"]{
+  border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--ink);
+}
+.booked-star{color:#d49b1a;margin-left:5px;font-weight:900}
 </style>
 </head>
 <body>
@@ -463,12 +486,15 @@ button{cursor:pointer}
         <div class="cal-head">
           <div class="cal-nav">
             <button type="button" class="cal-arrow" onclick="shiftCalendar(-1)" aria-label="이전">‹</button>
-            <div class="cal-title" id="calTitle">2026년</div>
+            <div class="cal-picker-pop">
+              <button type="button" class="cal-title-btn" id="calTitle" onclick="toggleCalPicker(event)">2026년</button>
+              <div class="cal-picker-panel" id="calPickerPanel" onclick="event.stopPropagation()">
+                <input type="month" id="calMonthInput" onchange="applyCalMonthPicker(this.value)">
+                <button type="button" class="sync-btn" onclick="closeCalPicker()">닫기</button>
+              </div>
+            </div>
             <button type="button" class="cal-arrow" onclick="shiftCalendar(1)" aria-label="다음">›</button>
-          </div>
-          <div class="cal-mode-switch">
-            <button type="button" id="calModeYearBtn" class="active" onclick="setCalendarMode('year')">연간</button>
-            <button type="button" id="calModeMonthBtn" onclick="setCalendarMode('month')">월간</button>
+            <button type="button" class="cal-today-btn" onclick="goCalendarToday()">오늘</button>
           </div>
         </div>
         <div id="calBody"></div>
@@ -686,7 +712,63 @@ const STORAGE_HIDDEN_KEY = "multi_trip_hidden_items_v1";
 const STORAGE_DAY_CARDS_KEY = "multi_trip_day_cards_v1";
 const STORAGE_HIDDEN_MAP_KEY = "multi_trip_hidden_map_btns_v1";
 const STORAGE_CAL_PREF_KEY = "multi_trip_cal_pref_v1";
+const STORAGE_BOOKED_KEY = "multi_trip_booked_items_v1";
+let bookedItems = loadJson(STORAGE_BOOKED_KEY, {});
 
+function toggleCalPicker(e){
+  e.stopPropagation();
+  const panel = $("#calPickerPanel");
+  const input = $("#calMonthInput");
+  if(!panel || !input) return;
+  const isOpen = panel.classList.contains("open");
+  closeCalPicker();
+  if(!isOpen){
+    const mm = String(calPref.month + 1).padStart(2, "0");
+    input.value = `${calPref.year}-${mm}`;
+    panel.classList.add("open");
+  }
+}
+function closeCalPicker(){
+  const panel = $("#calPickerPanel");
+  if(panel) panel.classList.remove("open");
+}
+function applyCalMonthPicker(val){
+  if(!val || !/^\d{4}-\d{2}$/.test(val)) return;
+  const [y, m] = val.split("-").map(Number);
+  calPref.mode = "month";
+  calPref.year = y;
+  calPref.month = m - 1;
+  saveJson(STORAGE_CAL_PREF_KEY, calPref);
+  closeCalPicker();
+  renderCalendar();
+}
+function goCalendarToday(){
+  const now = new Date();
+  calPref.mode = "month";
+  calPref.year = now.getFullYear();
+  calPref.month = now.getMonth();
+  saveJson(STORAGE_CAL_PREF_KEY, calPref);
+  closeCalPicker();
+  renderCalendar();
+}
+document.addEventListener("click", () => closeCalPicker());
+
+function isItemBooked(tripId, item){
+  const list = bookedItems[tripId] || [];
+  const manual = Array.isArray(list) ? list.includes(item.id) : !!list[item.id];
+  const autoByMemo = /예약완료/.test(String(item.memo || ""));
+  return manual || autoByMemo;
+}
+function toggleBookedItem(itemId){
+  const trip = getSelectedTrip();
+  if(!trip) return;
+  const cur = new Set(bookedItems[trip.id] || []);
+  if(cur.has(itemId)) cur.delete(itemId);
+  else cur.add(itemId);
+  bookedItems[trip.id] = Array.from(cur);
+  saveJson(STORAGE_BOOKED_KEY, bookedItems);
+  renderDayContent();
+}
 const PASTEL_PALETTE = [
   { bg:"#f9e2e7", border:"#ecc7d0", bar:"#e8a8b7" },
   { bg:"#e3eef9", border:"#c5d9ee", bar:"#9cc0e6" },
@@ -1637,11 +1719,12 @@ function renderDayContent(){
     const q = encodeURIComponent(`${it.name} ${it.localName || it.addr || ""}`.trim());
     const mapUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
     const isMapHidden = hiddenMapSet.has(it.id);
+    const booked = isItemBooked(trip.id, it);
     html += `
       <div class="event">
         <div class="event-head">
           <div class="event-title-box">
-            ${it.time ? `<time>${esc(it.time)}</time>` : ""}
+            ${it.time ? `<time>${esc(it.time)}${booked ? `<span class="booked-star" title="예약됨">★</span>` : ""}</time>` : ""}
             <h3>${esc(it.name)}</h3>
             ${it.localName ? `<span class="sub-label">${esc(it.localName)}</span>` : ""}
           </div>
@@ -1652,6 +1735,7 @@ function renderDayContent(){
         </div>
         ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
         ${it.memo ? `<div class="memo-box">${esc(it.memo)}</div>` : ""}
+        <button type="button" class="mini-btn subtle" onclick="toggleBookedItem('${esc(it.id)}')">${booked ? "예약 해제" : "예약 표시"}</button>
         <div class="event-actions-row">
           ${isMapHidden
             ? `<button type="button" class="mini-btn map-toggle-btn" onclick="showMapBtn('${esc(it.id)}')">지도 표시</button>`
