@@ -339,15 +339,8 @@ button{cursor:pointer}
   box-shadow:0 0 0 1px #c3d6e0;
 }
 .event.is-booked .event-marker-btn::before{
-  content:"★";
-  width:auto;
-  height:auto;
-  border:0;
-  box-shadow:none;
-  background:transparent;
-  color:#d49b1a;
-  font-size:14px;
-  line-height:1;
+  background:#d49b1a;
+  box-shadow:0 0 0 1px #d49b1a;
 }
 .event-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .event-title-box{flex:1;min-width:0}
@@ -1756,7 +1749,7 @@ function renderDayContent(){
         <button type="button" class="event-marker-btn" onclick="toggleBookedItem('${esc(it.id)}')" aria-label="예약 표시 토글" title="${booked ? "예약 해제" : "예약 표시"}"></button>
         <div class="event-head">
           <div class="event-title-box">
-            ${it.time ? `<time>${esc(it.time)}</time>` : ""}
+            ${it.time ? `<time>${esc(it.time)}${booked ? `<span class="booked-star" title="예약됨">★</span>` : ""}</time>` : (booked ? `<span class="booked-star" title="예약됨">★</span>` : "")}
             <h3>${esc(it.name)}</h3>
             ${it.localName ? `<span class="sub-label">${esc(it.localName)}</span>` : ""}
           </div>
