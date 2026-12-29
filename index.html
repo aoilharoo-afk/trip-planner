@@ -1006,8 +1006,6 @@ function renderCalendar(){
   const card = $("#tripCalendarCard");
   if(!card) return;
   const spans = getTripSpans();
-  $("#calModeYearBtn").classList.toggle("active", calPref.mode === "year");
-  $("#calModeMonthBtn").classList.toggle("active", calPref.mode === "month");
 
   const mapByDay = new Map();
   spans.forEach(sp => {
@@ -1924,6 +1922,7 @@ function collectPlannerPayload(){
     hiddenMapBtns: loadJson(STORAGE_HIDDEN_MAP_KEY, {}),
     calPref: loadJson(STORAGE_CAL_PREF_KEY, calPref),
     updatedAt: serverTimestamp()
+    bookedItems: loadJson(STORAGE_BOOKED_KEY, {})
   };
 }
 
@@ -1960,6 +1959,10 @@ function applyCloudPayload(data){
     if(data.hiddenMapBtns && typeof data.hiddenMapBtns === "object"){
       hiddenMapBtns = data.hiddenMapBtns;
       saveJson(STORAGE_HIDDEN_MAP_KEY, hiddenMapBtns);
+    }
+    if(data.bookedItems && typeof data.bookedItems === "object"){
+      bookedItems = data.bookedItems;
+      saveJson(STORAGE_BOOKED_KEY, bookedItems);
     }
     if(data.calPref && typeof data.calPref === "object"){
       const now = new Date();
